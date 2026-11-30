@@ -47,9 +47,9 @@ func SetWebRouter(router *gin.Engine, assets ThemeAssets) {
 		} else {
 			rawPage = assets.DefaultIndexPage
 		}
-		renderedPage, noIndex := applyRouteSEOToHTML(rawPage, c.Request.URL.Path, c.Request.URL.Query())
-		if noIndex {
-			c.Header("X-Robots-Tag", "noindex, nofollow")
+		renderedPage, noIndexRobots := applyRouteSEOToHTML(rawPage, c.Request.URL.Path, c.Request.URL.Query())
+		if noIndexRobots != "" {
+			c.Header("X-Robots-Tag", noIndexRobots)
 		}
 		c.Data(http.StatusOK, "text/html; charset=utf-8", renderedPage)
 	}

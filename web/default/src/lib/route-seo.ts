@@ -23,6 +23,7 @@ const CANONICAL_ORIGIN = 'https://apivel.com'
 const DEFAULT_ROBOTS =
   'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 const NOINDEX_ROBOTS = 'noindex, nofollow'
+const NOINDEX_FOLLOW_ROBOTS = 'noindex, follow'
 
 interface RouteSeoMeta {
   title: string
@@ -36,8 +37,9 @@ const CANONICAL_PATH_ALIASES: Record<string, string> = {
   '/user-agreement': '/terms',
 }
 
+const NOINDEX_FOLLOW_PREFIXES = ['/forgot-password', '/refund']
+
 const NOINDEX_PREFIXES = [
-  '/forgot-password',
   '/reset',
   '/user/reset',
   '/otp',
@@ -140,16 +142,26 @@ function normalizeCanonicalPath(pathname: string): string {
   return CANONICAL_PATH_ALIASES[clean] ?? clean
 }
 
-function shouldNoIndex(cleanPath: string, searchStr: string): boolean {
+function hasPrefixMatch(cleanPath: string, prefixes: string[]): boolean {
+  return prefixes.some(
+    (prefix) => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`)
+  )
+}
+
+function resolveNoIndexRobots(cleanPath: string, searchStr: string): string | null {
+  if (hasPrefixMatch(cleanPath, NOINDEX_FOLLOW_PREFIXES)) {
+    return NOINDEX_FOLLOW_ROBOTS
+  }
   if (searchStr) {
     const params = new URLSearchParams(searchStr)
     if (params.has('redirect')) {
-      return true
+      return NOINDEX_ROBOTS
     }
   }
-  return NOINDEX_PREFIXES.some(
-    (prefix) => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`)
-  )
+  if (hasPrefixMatch(cleanPath, NOINDEX_PREFIXES)) {
+    return NOINDEX_ROBOTS
+  }
+  return null
 }
 
 function getRouteMeta(cleanPath: string): RouteSeoMeta | null {
@@ -214,12 +226,12 @@ export function useRouteSeo(): void {
     if (typeof document === 'undefined') return
 
     const cleanPath = normalizeCanonicalPath(pathname)
-    const noIndex = shouldNoIndex(cleanPath, searchStr)
+    const noIndexRobots = resolveNoIndexRobots(cleanPath, searchStr)
     const canonicalUrl = `${CANONICAL_ORIGIN}${cleanPath}`
 
-    if (noIndex) {
+    if (noIndexRobots) {
       setCanonicalLink(null)
-      setMetaTag('name', 'robots', NOINDEX_ROBOTS)
+      setMetaTag('name', 'robots', noIndexRobots)
     } else {
       setCanonicalLink(canonicalUrl)
       setMetaTag('name', 'robots', DEFAULT_ROBOTS)

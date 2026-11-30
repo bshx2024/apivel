@@ -29,9 +29,9 @@ const sampleSPAIndexHTML = `<!doctype html>
 </html>`
 
 func TestApplyRouteSEOToHTML_PricingCanonicalAndMeta(t *testing.T) {
-	out, noIndex := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/pricing", url.Values{"tab": {"models"}})
-	if noIndex {
-		t.Fatalf("expected /pricing to be indexable")
+	out, noIndexRobots := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/pricing", url.Values{"tab": {"models"}})
+	if noIndexRobots != "" {
+		t.Fatalf("expected /pricing to be indexable, got %q", noIndexRobots)
 	}
 	html := string(out)
 	if !strings.Contains(html, `<link rel="canonical" href="https://apivel.com/pricing" />`) {
@@ -49,9 +49,9 @@ func TestApplyRouteSEOToHTML_PricingCanonicalAndMeta(t *testing.T) {
 }
 
 func TestApplyRouteSEOToHTML_PricingModelDetail(t *testing.T) {
-	out, noIndex := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/pricing/deepseek-v4-flash/", nil)
-	if noIndex {
-		t.Fatalf("expected /pricing/deepseek-v4-flash to be indexable")
+	out, noIndexRobots := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/pricing/deepseek-v4-flash/", nil)
+	if noIndexRobots != "" {
+		t.Fatalf("expected /pricing/deepseek-v4-flash to be indexable, got %q", noIndexRobots)
 	}
 	html := string(out)
 	if !strings.Contains(html, `<link rel="canonical" href="https://apivel.com/pricing/deepseek-v4-flash" />`) {
@@ -64,9 +64,9 @@ func TestApplyRouteSEOToHTML_PricingModelDetail(t *testing.T) {
 
 func TestApplyRouteSEOToHTML_SignUpRedirectNoIndex(t *testing.T) {
 	q := url.Values{"redirect": {"/playground?model=qwen3.8-flash"}}
-	out, noIndex := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/sign-up", q)
-	if !noIndex {
-		t.Fatalf("expected /sign-up?redirect=... to be noindex")
+	out, noIndexRobots := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/sign-up", q)
+	if noIndexRobots != "noindex, nofollow" {
+		t.Fatalf("expected /sign-up?redirect=... to be noindex, nofollow, got %q", noIndexRobots)
 	}
 	html := string(out)
 	if !strings.Contains(html, `<meta name="robots" content="noindex, nofollow" />`) {
@@ -82,9 +82,9 @@ func TestApplyRouteSEOToHTML_SignUpRedirectNoIndex(t *testing.T) {
 }
 
 func TestApplyRouteSEOToHTML_CleanSignUpGetsOwnCanonical(t *testing.T) {
-	out, noIndex := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/sign-up", nil)
-	if noIndex {
-		t.Fatalf("expected clean /sign-up without ?redirect= to remain indexable")
+	out, noIndexRobots := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/sign-up", nil)
+	if noIndexRobots != "" {
+		t.Fatalf("expected clean /sign-up without ?redirect= to remain indexable, got %q", noIndexRobots)
 	}
 	html := string(out)
 	if !strings.Contains(html, `<link rel="canonical" href="https://apivel.com/sign-up" />`) {
@@ -96,13 +96,29 @@ func TestApplyRouteSEOToHTML_CleanSignUpGetsOwnCanonical(t *testing.T) {
 }
 
 func TestApplyRouteSEOToHTML_InternalPlaygroundNoIndex(t *testing.T) {
-	out, noIndex := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/playground", url.Values{"model": {"qwen3.8-flash"}})
-	if !noIndex {
-		t.Fatalf("expected /playground to be noindex")
+	out, noIndexRobots := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), "/playground", url.Values{"model": {"qwen3.8-flash"}})
+	if noIndexRobots != "noindex, nofollow" {
+		t.Fatalf("expected /playground to be noindex, nofollow, got %q", noIndexRobots)
 	}
 	html := string(out)
 	if !strings.Contains(html, `<meta name="robots" content="noindex, nofollow" />`) {
 		t.Fatalf("expected noindex meta tag for /playground")
+	}
+}
+
+func TestApplyRouteSEOToHTML_ForgotPasswordAndRefundNoIndexFollow(t *testing.T) {
+	for _, path := range []string{"/forgot-password", "/refund"} {
+		out, noIndexRobots := applyRouteSEOToHTML([]byte(sampleSPAIndexHTML), path, nil)
+		if noIndexRobots != "noindex, follow" {
+			t.Fatalf("expected %s to be noindex, follow, got %q", path, noIndexRobots)
+		}
+		html := string(out)
+		if !strings.Contains(html, `<meta name="robots" content="noindex, follow" />`) {
+			t.Fatalf("expected noindex, follow meta tag for %s, got:\n%s", path, html)
+		}
+		if strings.Contains(html, `rel="canonical"`) {
+			t.Fatalf("expected canonical tag to be omitted on %s, got:\n%s", path, html)
+		}
 	}
 }
 

@@ -8,9 +8,10 @@ import (
 )
 
 const (
-	canonicalOrigin      = "https://apivel.com"
-	defaultRobotsContent = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-	noIndexRobotsContent = "noindex, nofollow"
+	canonicalOrigin            = "https://apivel.com"
+	defaultRobotsContent       = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+	noIndexRobotsContent       = "noindex, nofollow"
+	noIndexFollowRobotsContent = "noindex, follow"
 )
 
 var (
@@ -35,8 +36,12 @@ var canonicalPathAliases = map[string]string{
 	"/user-agreement": "/terms",
 }
 
-var noIndexPrefixes = []string{
+var noIndexFollowPrefixes = []string{
 	"/forgot-password",
+	"/refund",
+}
+
+var noIndexPrefixes = []string{
 	"/reset",
 	"/user/reset",
 	"/otp",
@@ -135,8 +140,8 @@ func normalizeCanonicalPath(rawPath string) string {
 	return clean
 }
 
-func hasNoIndexPrefix(cleanPath string) bool {
-	for _, prefix := range noIndexPrefixes {
+func hasPrefixMatch(cleanPath string, prefixes []string) bool {
+	for _, prefix := range prefixes {
 		if cleanPath == prefix || strings.HasPrefix(cleanPath, prefix+"/") {
 			return true
 		}
@@ -144,11 +149,17 @@ func hasNoIndexPrefix(cleanPath string) bool {
 	return false
 }
 
-func shouldNoIndexRequest(cleanPath string, query url.Values) bool {
-	if query != nil && query.Has("redirect") {
-		return true
+func resolveNoIndexRobots(cleanPath string, query url.Values) string {
+	if hasPrefixMatch(cleanPath, noIndexFollowPrefixes) {
+		return noIndexFollowRobotsContent
 	}
-	return hasNoIndexPrefix(cleanPath)
+	if query != nil && query.Has("redirect") {
+		return noIndexRobotsContent
+	}
+	if hasPrefixMatch(cleanPath, noIndexPrefixes) {
+		return noIndexRobotsContent
+	}
+	return ""
 }
 
 func buildCanonicalURL(cleanPath string) string {
@@ -186,15 +197,15 @@ func replaceOrInsertHeadTag(doc string, re *regexp.Regexp, tag string) string {
 	return doc
 }
 
-func applyRouteSEOToHTML(page []byte, rawPath string, query url.Values) ([]byte, bool) {
+func applyRouteSEOToHTML(page []byte, rawPath string, query url.Values) ([]byte, string) {
 	cleanPath := normalizeCanonicalPath(rawPath)
-	noIndex := shouldNoIndexRequest(cleanPath, query)
+	noIndexRobots := resolveNoIndexRobots(cleanPath, query)
 	doc := string(page)
 
-	if noIndex {
+	if noIndexRobots != "" {
 		// Remove canonical on noindex pages so crawlers do not receive conflicting signals.
 		doc = reCanonicalTag.ReplaceAllLiteralString(doc, "")
-		doc = replaceOrInsertHeadTag(doc, reRobotsMetaTag, `<meta name="robots" content="`+noIndexRobotsContent+`" />`)
+		doc = replaceOrInsertHeadTag(doc, reRobotsMetaTag, `<meta name="robots" content="`+noIndexRobots+`" />`)
 	} else {
 		canonicalAttr := html.EscapeString(buildCanonicalURL(cleanPath))
 		doc = replaceOrInsertHeadTag(doc, reCanonicalTag, `<link rel="canonical" href="`+canonicalAttr+`" />`)
@@ -215,6 +226,6 @@ func applyRouteSEOToHTML(page []byte, rawPath string, query url.Values) ([]byte,
 		doc = replaceOrInsertHeadTag(doc, reTwitterDescTag, `<meta name="twitter:description" content="`+safeDesc+`" />`)
 	}
 
-	return []byte(doc), noIndex
+	return []byte(doc), noIndexRobots
 }
 
