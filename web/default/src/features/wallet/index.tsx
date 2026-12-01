@@ -162,10 +162,7 @@ export function Wallet(props: WalletProps) {
           // If returned within 15 minutes, recheck user status
           if (elapsed < 15 * 60 * 1000) {
             fetchUser().then(() => {
-              const currentUser = useAuthStore.getState().auth.user
-              if (currentUser && currentUser.request_count === 0 && currentUser.quota > 0) {
-                setRecoveryBannerVisible(true)
-              }
+              setRecoveryBannerVisible(true)
             })
           }
         }
@@ -178,7 +175,6 @@ export function Wallet(props: WalletProps) {
   useEffect(() => {
     if (props.initialShowHistory) {
       setBillingDialogOpen(true)
-      window.history.replaceState({}, '', window.location.pathname)
     }
 
     // Check if user was redirected back with payment failure or cancellation
@@ -190,16 +186,33 @@ export function Wallet(props: WalletProps) {
     ).toLowerCase()
     const hasError =
       params.get('error') || params.get('failed') || params.get('canceled')
-    if (
+    const isExplicitFailure =
       paymentStatus === 'failed' ||
       paymentStatus === 'cancelled' ||
       paymentStatus === 'canceled' ||
-      hasError
-    ) {
+      Boolean(hasError)
+
+    const lastInitiated = sessionStorage.getItem('apivel_pending_payment_initiated')
+    const returnedFromCheckout =
+      Boolean(lastInitiated && Date.now() - parseInt(lastInitiated, 10) < 15 * 60 * 1000) ||
+      /checkout\.stripe\.com|waffo|paypal\.com/i.test(document.referrer || '')
+
+    if (isExplicitFailure) {
       setRecoveryDialogOpen(true)
       setRecoveryBannerVisible(true)
       setFailedPaymentMethod('Bank Card / Gateway')
+      sessionStorage.removeItem('apivel_pending_payment_initiated')
       track('checkout_abandon_or_fail', { status: paymentStatus, error: hasError })
+      window.history.replaceState({}, '', window.location.pathname)
+    } else if (props.initialShowHistory && returnedFromCheckout) {
+      setRecoveryBannerVisible(true)
+      sessionStorage.removeItem('apivel_pending_payment_initiated')
+      track('checkout_abandon_or_fail', {
+        status: 'returned_from_checkout',
+        referrer: document.referrer || '',
+      })
+      window.history.replaceState({}, '', window.location.pathname)
+    } else if (props.initialShowHistory) {
       window.history.replaceState({}, '', window.location.pathname)
     }
   }, [props.initialShowHistory])
