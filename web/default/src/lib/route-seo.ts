@@ -64,9 +64,9 @@ const NOINDEX_PREFIXES = [
 
 const STATIC_ROUTE_META: Record<string, RouteSeoMeta> = {
   '/': {
-    title: 'DeepSeek API Pricing: PayPal & OpenAI Gateway | APIVEL',
+    title: 'Chinese AI API Gateway: DeepSeek, Qwen, GLM & Kimi | APIVEL',
     description:
-      'Compare DeepSeek API pricing & token rates. Zero 503 overload errors, no +86 phone needed, instant PayPal billing, and 100% OpenAI-compatible endpoint.',
+      'Unified OpenAI-compatible Chinese AI API gateway for DeepSeek, Qwen 3.8, GLM-5.3, Kimi K3 & Doubao Seedance. Zero 503 errors, no +86 phone KYC, instant PayPal & Stripe billing from $0.10/M tokens.',
   },
   '/pricing': {
     title:

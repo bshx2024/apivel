@@ -85,10 +85,10 @@ export function Hero(props: HeroProps) {
           className='landing-animate-fade-up text-[clamp(1.85rem,5vw,3.25rem)] leading-[1.15] font-bold tracking-tight'
           style={{ animationDelay: '40ms' }}
         >
-          {t('DeepSeek API Pricing')}
+          {t('Chinese AI API Gateway')}
           <br />
           <span className='bg-gradient-to-r from-blue-400 via-violet-400 to-purple-500 bg-clip-text text-transparent'>
-            {t('& OpenAI Gateway for Chinese Models')}
+            {t('DeepSeek, Qwen, GLM & Kimi via One OpenAI Endpoint')}
           </span>
         </h1>
         <p
