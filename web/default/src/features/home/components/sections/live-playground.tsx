@@ -31,6 +31,8 @@ import {
 } from 'lucide-react'
 import { Markdown } from '@/components/ui/markdown'
 import { Button } from '@/components/ui/button'
+import { Turnstile } from '@/components/turnstile'
+import { useTurnstile } from '@/features/auth/hooks/use-turnstile'
 import { cn } from '@/lib/utils'
 
 interface ChatMessage {
@@ -98,6 +100,14 @@ export function LivePlayground({
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [isGenerating, setIsGenerating] = useState(false)
   const [remainingCalls, setRemainingCalls] = useState(5)
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const {
+    isTurnstileEnabled,
+    turnstileSiteKey,
+    turnstileToken,
+    setTurnstileToken,
+    validateTurnstile,
+  } = useTurnstile(true)
 
   const chatContainerRef = useRef<HTMLDivElement>(null)
 
@@ -171,6 +181,10 @@ export function LivePlayground({
       return
     }
 
+    if (isTurnstileEnabled && !validateTurnstile()) {
+      return
+    }
+
     const userMsgId = `user-${Date.now()}`
     const assistantMsgId = `assistant-${Date.now()}`
 
@@ -183,11 +197,15 @@ export function LivePlayground({
     setIsGenerating(true)
 
     try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      }
+      if (isTurnstileEnabled && turnstileToken) {
+        headers['X-Turnstile-Token'] = turnstileToken
+      }
       const response = await fetch('/api/playground/public/chat', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers,
         body: JSON.stringify({
           model: selectedModel,
           stream_options: { include_usage: true },
@@ -273,6 +291,10 @@ export function LivePlayground({
       )
     } finally {
       setIsGenerating(false)
+      if (isTurnstileEnabled) {
+        setTurnstileToken('')
+        setTurnstileResetKey((k) => k + 1)
+      }
     }
   }
 
@@ -480,7 +502,17 @@ export function LivePlayground({
       </div>
 
       {/* Bottom Chat Input Bar */}
-      <div className="border-t border-border/50 bg-card p-3 md:p-4">
+      <div className="border-t border-border/50 bg-card p-3 md:p-4 space-y-2.5">
+        {isTurnstileEnabled && remainingCalls > 0 && (
+          <div className="flex justify-center">
+            <Turnstile
+              siteKey={turnstileSiteKey}
+              onVerify={setTurnstileToken}
+              onExpire={() => setTurnstileToken('')}
+              resetTrigger={turnstileResetKey}
+            />
+          </div>
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault()

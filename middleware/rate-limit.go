@@ -1,15 +1,99 @@
 package middleware
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"net"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
 	"github.com/gin-gonic/gin"
 )
+
+const (
+	autoBanViolationWindow    = 60 * time.Second
+	autoBanViolationThreshold = 10
+	autoBanDuration           = 24 * time.Hour
+)
+
+// NormalizeRateLimitIP collapses IPv6 addresses to their /64 prefix so /64 rotation cannot bypass IP rate limits.
+func NormalizeRateLimitIP(clientIP string) string {
+	trimmed := strings.TrimSpace(clientIP)
+	ip := net.ParseIP(trimmed)
+	if ip == nil {
+		return trimmed
+	}
+	if v4 := ip.To4(); v4 != nil {
+		return v4.String()
+	}
+	return ip.Mask(net.CIDRMask(64, 128)).String() + "/64"
+}
+
+// NormalizeRateLimitSubnet48 returns the /48 prefix for IPv6 addresses, or "" for IPv4.
+func NormalizeRateLimitSubnet48(clientIP string) string {
+	ip := net.ParseIP(strings.TrimSpace(clientIP))
+	if ip == nil || ip.To4() != nil {
+		return ""
+	}
+	return ip.Mask(net.CIDRMask(48, 128)).String() + "/48"
+}
+
+// EmitSecurityAlert logs a structured security alert and optionally posts to SECURITY_ALERT_WEBHOOK.
+func EmitSecurityAlert(title string, detail string) {
+	common.SysLog(fmt.Sprintf("[SECURITY ALERT] %s | %s", title, detail))
+	webhook := strings.TrimSpace(os.Getenv("SECURITY_ALERT_WEBHOOK"))
+	if webhook == "" {
+		return
+	}
+	go func() {
+		payload, _ := common.Marshal(map[string]string{
+			"title":   title,
+			"detail":  detail,
+			"service": "apivel-new-api",
+			"time":    time.Now().UTC().Format(time.RFC3339),
+		})
+		client := &http.Client{Timeout: 5 * time.Second}
+		resp, err := client.Post(webhook, "application/json", bytes.NewReader(payload))
+		if err == nil && resp != nil {
+			_ = resp.Body.Close()
+		}
+	}()
+}
+
+// IsIPBanned reports whether the normalized IP (/64 for IPv6) is currently auto-banned in Redis.
+func IsIPBanned(c *gin.Context) bool {
+	if !common.RedisEnabled || common.RDB == nil {
+		return false
+	}
+	normIP := NormalizeRateLimitIP(c.ClientIP())
+	exists, err := common.RDB.Exists(c.Request.Context(), "ban:ip:"+normIP).Result()
+	return err == nil && exists > 0
+}
+
+// RecordAbuseViolation tracks repeated 403/429 violations and auto-bans the normalized IP for 24h after threshold.
+func RecordAbuseViolation(c *gin.Context, reason string) {
+	if !common.RedisEnabled || common.RDB == nil {
+		return
+	}
+	ctx := c.Request.Context()
+	normIP := NormalizeRateLimitIP(c.ClientIP())
+	vKey := "abuse:violations:" + normIP
+	count, err := common.RDB.Incr(ctx, vKey).Result()
+	if err != nil {
+		return
+	}
+	if count == 1 {
+		_ = common.RDB.Expire(ctx, vKey, autoBanViolationWindow).Err()
+	}
+	if count == autoBanViolationThreshold {
+		_ = common.RDB.Set(ctx, "ban:ip:"+normIP, reason, autoBanDuration).Err()
+		EmitSecurityAlert("Auto-banned abusive IP/subnet for 24h", fmt.Sprintf("ip=%s raw=%s reason=%s", normIP, c.ClientIP(), reason))
+	}
+}
 
 var timeFormat = "2006-01-02T15:04:05.000Z"
 
@@ -22,7 +106,7 @@ var defNext = func(c *gin.Context) {
 func redisRateLimiter(c *gin.Context, maxRequestNum int, duration int64, mark string) {
 	ctx := context.Background()
 	rdb := common.RDB
-	key := "rateLimit:" + mark + c.ClientIP()
+	key := "rateLimit:" + mark + NormalizeRateLimitIP(c.ClientIP())
 	listLength, err := rdb.LLen(ctx, key).Result()
 	if err != nil {
 		fmt.Println(err.Error())
@@ -66,7 +150,7 @@ func redisRateLimiter(c *gin.Context, maxRequestNum int, duration int64, mark st
 }
 
 func memoryRateLimiter(c *gin.Context, maxRequestNum int, duration int64, mark string) {
-	key := mark + c.ClientIP()
+	key := mark + NormalizeRateLimitIP(c.ClientIP())
 	if !inMemoryRateLimiter.Request(key, maxRequestNum, duration) {
 		c.Status(http.StatusTooManyRequests)
 		c.Abort()
@@ -130,10 +214,19 @@ func GlobalAPIRateLimit() func(c *gin.Context) {
 }
 
 func CriticalRateLimit() func(c *gin.Context) {
+	var inner func(c *gin.Context)
 	if common.CriticalRateLimitEnable {
-		return rateLimitFactory(common.CriticalRateLimitNum, common.CriticalRateLimitDuration, "CT")
+		inner = rateLimitFactory(common.CriticalRateLimitNum, common.CriticalRateLimitDuration, "CT")
+	} else {
+		inner = defNext
 	}
-	return defNext
+	return func(c *gin.Context) {
+		if IsIPBanned(c) {
+			c.AbortWithStatus(http.StatusForbidden)
+			return
+		}
+		inner(c)
+	}
 }
 
 func DownloadRateLimit() func(c *gin.Context) {

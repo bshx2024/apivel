@@ -21,7 +21,8 @@ import { useEffect, useRef } from 'react'
 declare global {
   interface Window {
     turnstile?: {
-      render: (element: HTMLElement, options: Record<string, unknown>) => void
+      render: (element: HTMLElement, options: Record<string, unknown>) => string
+      reset?: (widgetId?: string) => void
     }
   }
 }
@@ -30,6 +31,7 @@ interface TurnstileProps {
   siteKey: string
   onVerify: (token: string) => void
   onExpire?: () => void
+  resetTrigger?: number
   className?: string
 }
 
@@ -37,15 +39,17 @@ export function Turnstile({
   siteKey,
   onVerify,
   onExpire,
+  resetTrigger,
   className,
 }: TurnstileProps) {
   const ref = useRef<HTMLDivElement | null>(null)
+  const widgetIdRef = useRef<string | null>(null)
 
   useEffect(() => {
     const render = () => {
-      if (!ref.current || !window.turnstile) return
+      if (!ref.current || !window.turnstile || widgetIdRef.current !== null) return
       try {
-        window.turnstile.render(ref.current, {
+        widgetIdRef.current = window.turnstile.render(ref.current, {
           sitekey: siteKey,
           callback: (token: string) => onVerify(token),
           'error-callback': () => onExpire?.(),
@@ -71,6 +75,17 @@ export function Turnstile({
     s.onload = () => render()
     document.head.appendChild(s)
   }, [siteKey, onVerify, onExpire])
+
+  useEffect(() => {
+    if (resetTrigger === undefined || resetTrigger === 0) return
+    if (widgetIdRef.current !== null && window.turnstile?.reset) {
+      try {
+        window.turnstile.reset(widgetIdRef.current)
+      } catch {
+        /* empty */
+      }
+    }
+  }, [resetTrigger])
 
   return <div ref={ref} className={className} />
 }

@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"net/http"
@@ -17,6 +18,58 @@ type turnstileCheckResponse struct {
 	Success bool `json:"success"`
 }
 
+// VerifyTurnstileToken validates a single-use Cloudflare Turnstile token via Redis/memory SETNX and siteverify.
+func VerifyTurnstileToken(ctx context.Context, token string, clientIP string) (bool, string) {
+	token = strings.TrimSpace(token)
+	if token == "" {
+		return false, "Turnstile token 为空"
+	}
+
+	hasher := sha256.New()
+	hasher.Write([]byte(token))
+	tokenHash := hex.EncodeToString(hasher.Sum(nil))
+	usedKey := "turnstile:used:" + tokenHash
+
+	// 1. Atomic SETNX Check
+	if common.RedisEnabled && common.RDB != nil {
+		set, err := common.RDB.SetNX(ctx, usedKey, clientIP, 5*time.Minute).Result()
+		if err == nil && !set {
+			return false, "Turnstile token 已被使用，请刷新重试！"
+		}
+	} else {
+		if !common.InMemoryRateLimiterInstance.SetNX(usedKey, 5*time.Minute) {
+			return false, "Turnstile token 已被使用，请刷新重试！"
+		}
+	}
+
+	rollback := func() {
+		if common.RedisEnabled && common.RDB != nil {
+			common.RDB.Del(ctx, usedKey)
+		} else {
+			common.InMemoryRateLimiterInstance.Delete(usedKey)
+		}
+	}
+
+	// 2. Verify with Cloudflare
+	rawRes, err := http.PostForm("https://challenges.cloudflare.com/turnstile/v0/siteverify", url.Values{
+		"secret":   {common.TurnstileSecretKey},
+		"response": {token},
+		"remoteip": {clientIP},
+	})
+	if err != nil {
+		rollback()
+		return false, "人机验证服务网络异常，请重试"
+	}
+	defer rawRes.Body.Close()
+
+	var res turnstileCheckResponse
+	if err := common.DecodeJson(rawRes.Body, &res); err != nil || !res.Success {
+		rollback()
+		return false, "Turnstile 校验失败，请刷新重试！"
+	}
+	return true, ""
+}
+
 // TurnstileCheck middleware for registration, email verification, password reset endpoints
 // Enforces one-time token consumption via SETNX instead of bypassable session cookies
 func TurnstileCheck() gin.HandlerFunc {
@@ -31,79 +84,14 @@ func TurnstileCheck() gin.HandlerFunc {
 			response = strings.TrimSpace(c.PostForm("turnstile"))
 		}
 
-		if response == "" {
-			c.JSON(http.StatusOK, gin.H{
-				"success": false,
-				"message": "Turnstile token 为空",
-			})
-			c.Abort()
-			return
-		}
-
-		hasher := sha256.New()
-		hasher.Write([]byte(response))
-		tokenHash := hex.EncodeToString(hasher.Sum(nil))
-
-		clientIP := c.ClientIP()
-
-		// 1. Atomic SETNX Check
-		if common.RedisEnabled && common.RDB != nil {
-			usedKey := "turnstile:used:" + tokenHash
-			set, err := common.RDB.SetNX(c.Request.Context(), usedKey, clientIP, 5*time.Minute).Result()
-			if err == nil && !set {
-				c.JSON(http.StatusOK, gin.H{
-					"success": false,
-					"message": "Turnstile token 已被使用，请刷新重试！",
-				})
-				c.Abort()
-				return
-			}
-		} else {
-			usedKey := "turnstile:used:" + tokenHash
-			if !common.InMemoryRateLimiterInstance.SetNX(usedKey, 5*time.Minute) {
-				c.JSON(http.StatusOK, gin.H{
-					"success": false,
-					"message": "Turnstile token 已被使用，请刷新重试！",
-				})
-				c.Abort()
-				return
-			}
-		}
-
-		// 2. Verify with Cloudflare
-		rawRes, err := http.PostForm("https://challenges.cloudflare.com/turnstile/v0/siteverify", url.Values{
-			"secret":   {common.TurnstileSecretKey},
-			"response": {response},
-			"remoteip": {clientIP},
-		})
-		if err != nil {
-			logger.LogError(c, "Turnstile HTTP error: "+err.Error())
-			// Rollback token on verification error
-			if common.RedisEnabled && common.RDB != nil {
-				common.RDB.Del(c.Request.Context(), "turnstile:used:"+tokenHash)
-			} else {
-				common.InMemoryRateLimiterInstance.Delete("turnstile:used:" + tokenHash)
+		ok, errMsg := VerifyTurnstileToken(c.Request.Context(), response, c.ClientIP())
+		if !ok {
+			if strings.Contains(errMsg, "网络异常") {
+				logger.LogError(c, "Turnstile HTTP error")
 			}
 			c.JSON(http.StatusOK, gin.H{
 				"success": false,
-				"message": "人机验证服务网络异常，请重试",
-			})
-			c.Abort()
-			return
-		}
-		defer rawRes.Body.Close()
-
-		var res turnstileCheckResponse
-		err = common.DecodeJson(rawRes.Body, &res)
-		if err != nil || !res.Success {
-			if common.RedisEnabled && common.RDB != nil {
-				common.RDB.Del(c.Request.Context(), "turnstile:used:"+tokenHash)
-			} else {
-				common.InMemoryRateLimiterInstance.Delete("turnstile:used:" + tokenHash)
-			}
-			c.JSON(http.StatusOK, gin.H{
-				"success": false,
-				"message": "Turnstile 校验失败，请刷新重试！",
+				"message": errMsg,
 			})
 			c.Abort()
 			return

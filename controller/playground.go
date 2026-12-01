@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -28,10 +28,12 @@ const (
 	publicPlaygroundMaxPerIP        = 5
 	publicPlaygroundMaxPerIPv648    = 15
 	publicPlaygroundGlobalDailyCap  = 200
+	publicPlaygroundDailyQuotaCap   = 75000 // $0.15/day (500,000 quota = $1.00)
 	publicPlaygroundMaxBodyBytes    = 8192
 	publicPlaygroundMaxMessages     = 3
 	publicPlaygroundMaxContentRunes = 1500
 	publicPlaygroundMaxOutputTokens = 512
+	publicPlaygroundBreakerKey      = "circuitBreaker:publicPlayground"
 )
 
 var publicInMemoryRateLimiter common.InMemoryRateLimiter
@@ -48,18 +50,46 @@ func isAllowedPublicPlaygroundOrigin(origin string) bool {
 		origin == "http://127.0.0.1"
 }
 
-func normalizePlaygroundRateLimitKeys(clientIP string) (primaryKey string, subnet48Key string) {
-	trimmed := strings.TrimSpace(clientIP)
-	ip := net.ParseIP(trimmed)
-	if ip == nil {
-		return trimmed, ""
+func isPublicPlaygroundCircuitOpen(ctx context.Context) bool {
+	if !common.RedisEnabled || common.RDB == nil {
+		return false
 	}
-	if v4 := ip.To4(); v4 != nil {
-		return v4.String(), ""
+	exists, err := common.RDB.Exists(ctx, publicPlaygroundBreakerKey).Result()
+	return err == nil && exists > 0
+}
+
+func checkAndTripGuestDailyBudget(ctx context.Context, guestUserId int) bool {
+	if !common.RedisEnabled || common.RDB == nil {
+		return true
 	}
-	ip64 := ip.Mask(net.CIDRMask(64, 128))
-	ip48 := ip.Mask(net.CIDRMask(48, 128))
-	return ip64.String() + "/64", ip48.String() + "/48"
+	cacheKey := fmt.Sprintf("budget:publicPlayground:%s", time.Now().UTC().Format("2006-01-02"))
+	if cached, err := common.RDB.Get(ctx, cacheKey).Result(); err == nil {
+		if q, parseErr := strconv.ParseInt(cached, 10, 64); parseErr == nil {
+			if q >= publicPlaygroundDailyQuotaCap {
+				return false
+			}
+			return true
+		}
+	}
+
+	now := time.Now().UTC()
+	startOfDay := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC).Unix()
+	var totalQuota int64
+	if err := model.DB.Table("logs").
+		Select("COALESCE(SUM(quota), 0)").
+		Where("user_id = ? AND created_at >= ?", guestUserId, startOfDay).
+		Scan(&totalQuota).Error; err == nil {
+		_ = common.RDB.Set(ctx, cacheKey, strconv.FormatInt(totalQuota, 10), 30*time.Second).Err()
+		if totalQuota >= publicPlaygroundDailyQuotaCap {
+			_ = common.RDB.Set(ctx, publicPlaygroundBreakerKey, "budget_exceeded", 12*time.Hour).Err()
+			middleware.EmitSecurityAlert(
+				"Public playground budget circuit breaker tripped",
+				fmt.Sprintf("guest_user_id=%d daily_quota=%d cap=%d ($0.15)", guestUserId, totalQuota, publicPlaygroundDailyQuotaCap),
+			)
+			return false
+		}
+	}
+	return true
 }
 
 func checkRedisFixedWindowLimit(ctx context.Context, key string, limit int64, window time.Duration) (bool, error) {
@@ -138,8 +168,25 @@ func PublicPlayground(c *gin.Context) {
 		}
 	}()
 
-	// 0. Require same-site browser Origin to block direct script/CLI abuse
+	// 0. Check auto-ban, circuit breaker, and same-site browser Origin
+	if middleware.IsIPBanned(c) {
+		c.AbortWithStatus(http.StatusForbidden)
+		return
+	}
+	if isPublicPlaygroundCircuitOpen(c.Request.Context()) {
+		c.JSON(http.StatusTooManyRequests, gin.H{
+			"error": gin.H{
+				"message": "Public demo is temporarily paused due to high demand. Please sign up to claim $0.20 free credit!",
+				"type":    "rate_limit_error",
+				"param":   "",
+				"code":    "rate_limit_exceeded",
+			},
+		})
+		c.Abort()
+		return
+	}
 	if !isAllowedPublicPlaygroundOrigin(c.GetHeader("Origin")) {
+		middleware.RecordAbuseViolation(c, "playground_invalid_origin")
 		c.JSON(http.StatusForbidden, gin.H{
 			"error": gin.H{
 				"message": "Public demo is only available from the APIVEL web playground. Please sign up for API access.",
@@ -153,7 +200,8 @@ func PublicPlayground(c *gin.Context) {
 	}
 
 	// 1. Rate Limiting (IPv4 /32 & IPv6 /64: 5/24h; IPv6 /48: 15/24h; Global: 200/day)
-	primaryKey, subnet48Key := normalizePlaygroundRateLimitKeys(c.ClientIP())
+	primaryKey := middleware.NormalizeRateLimitIP(c.ClientIP())
+	subnet48Key := middleware.NormalizeRateLimitSubnet48(c.ClientIP())
 	allowed := false
 	limitMsg := "You have reached the limit of 5 free queries on the homepage. Please sign up to claim $0.20 free credit!"
 
@@ -185,6 +233,7 @@ func PublicPlayground(c *gin.Context) {
 	}
 
 	if !allowed {
+		middleware.RecordAbuseViolation(c, "playground_rate_limit")
 		c.JSON(http.StatusTooManyRequests, gin.H{
 			"error": gin.H{
 				"message": limitMsg,
@@ -197,7 +246,7 @@ func PublicPlayground(c *gin.Context) {
 		return
 	}
 
-	// 2. Read and validate body size, model, and payload caps
+	// 2. Read and validate body size, Turnstile, model, and payload caps
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, publicPlaygroundMaxBodyBytes)
 	bodyBytes, err := io.ReadAll(c.Request.Body)
 	if err != nil {
@@ -209,6 +258,31 @@ func PublicPlayground(c *gin.Context) {
 	if err := common.Unmarshal(bodyBytes, &req); err != nil {
 		newAPIError = types.NewError(err, types.ErrorCodeInvalidRequest, types.ErrOptionWithSkipRetry())
 		return
+	}
+
+	if common.TurnstileCheckEnabled {
+		turnstileToken := strings.TrimSpace(c.GetHeader("X-Turnstile-Token"))
+		if turnstileToken == "" {
+			turnstileToken = strings.TrimSpace(c.Query("turnstile"))
+		}
+		if turnstileToken == "" {
+			if bodyToken, _ := req["turnstile"].(string); bodyToken != "" {
+				turnstileToken = strings.TrimSpace(bodyToken)
+			}
+		}
+		if ok, errMsg := middleware.VerifyTurnstileToken(c.Request.Context(), turnstileToken, c.ClientIP()); !ok {
+			middleware.RecordAbuseViolation(c, "playground_turnstile_failed")
+			c.JSON(http.StatusForbidden, gin.H{
+				"error": gin.H{
+					"message": errMsg,
+					"type":    "invalid_request_error",
+					"param":   "turnstile",
+					"code":    "turnstile_failed",
+				},
+			})
+			c.Abort()
+			return
+		}
 	}
 
 	modelVal, _ := req["model"].(string)
@@ -283,6 +357,19 @@ func PublicPlayground(c *gin.Context) {
 
 	if guestUser.Status != common.UserStatusEnabled {
 		newAPIError = types.NewError(errors.New("guest user is banned"), types.ErrorCodeAccessDenied, types.ErrOptionWithSkipRetry())
+		return
+	}
+
+	if !checkAndTripGuestDailyBudget(c.Request.Context(), guestUser.Id) {
+		c.JSON(http.StatusTooManyRequests, gin.H{
+			"error": gin.H{
+				"message": "Public demo daily budget has been reached. Please sign up to claim $0.20 free credit!",
+				"type":    "rate_limit_error",
+				"param":   "",
+				"code":    "rate_limit_exceeded",
+			},
+		})
+		c.Abort()
 		return
 	}
 

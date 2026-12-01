@@ -3,11 +3,15 @@ package controller
 import (
 	"strings"
 	"testing"
+
+	"github.com/QuantumNous/new-api/middleware"
 )
 
 func TestNormalizePlaygroundRateLimitKeys(t *testing.T) {
-	k1, s1 := normalizePlaygroundRateLimitKeys("2408:8418:39e0:3784:beef:40:0:241")
-	k2, s2 := normalizePlaygroundRateLimitKeys("2408:8418:39e0:3784:beef:40:0:16b")
+	k1 := middleware.NormalizeRateLimitIP("2408:8418:39e0:3784:beef:40:0:241")
+	k2 := middleware.NormalizeRateLimitIP("2408:8418:39e0:3784:beef:40:0:16b")
+	s1 := middleware.NormalizeRateLimitSubnet48("2408:8418:39e0:3784:beef:40:0:241")
+	s2 := middleware.NormalizeRateLimitSubnet48("2408:8418:39e0:3784:beef:40:0:16b")
 	if k1 != "2408:8418:39e0:3784::/64" || k1 != k2 {
 		t.Fatalf("expected same /64 key, got %q and %q", k1, k2)
 	}
@@ -15,7 +19,8 @@ func TestNormalizePlaygroundRateLimitKeys(t *testing.T) {
 		t.Fatalf("expected same /48 key, got %q and %q", s1, s2)
 	}
 
-	v4, s4 := normalizePlaygroundRateLimitKeys("60.205.7.73")
+	v4 := middleware.NormalizeRateLimitIP("60.205.7.73")
+	s4 := middleware.NormalizeRateLimitSubnet48("60.205.7.73")
 	if v4 != "60.205.7.73" || s4 != "" {
 		t.Fatalf("unexpected IPv4 normalization: %q, %q", v4, s4)
 	}
@@ -75,3 +80,4 @@ func TestSanitizePublicPlaygroundRequest(t *testing.T) {
 		t.Fatalf("expected oversized prompt to be rejected")
 	}
 }
+
