@@ -177,7 +177,7 @@ export function Hero(props: HeroProps) {
               }`}
             >
               <CalcIcon className='size-3.5 text-emerald-400' />
-              {t('📊 DeepSeek API Pricing Calculator')}
+              {t('📊 Chinese AI Pricing Calculator')}
             </button>
 
             <button

@@ -138,11 +138,34 @@
     gtag('config', 'G-S1SGEC4JS4');
     gtag('config', 'AW-17908605238');
   </script>
-  <!-- Umami Analytics -->
-  <script defer src="https://umami-three-lac.vercel.app/script.js"
-    data-website-id="3eb7eaad-2d3a-48a7-af44-ee83b113074f"></script>
-  <!-- PVUV Analytics -->
-  <script defer src="https://www.pvuv.ai/f.js" data-site="JBYbHezK" data-api="https://in.pvuv.ai"></script>
+  <!-- Umami & PVUV Analytics (public marketing routes only; skip internal console/admin pages) -->
+  <script>
+    (function () {
+      var p = window.location.pathname || '/';
+      var internalPrefixes = [
+        '/dashboard', '/console', '/usage-logs', '/users', '/channels',
+        '/system-settings', '/models', '/keys', '/wallet', '/profile',
+        '/subscriptions', '/redemption-codes', '/playground', '/chat', '/chat2link'
+      ];
+      for (var i = 0; i < internalPrefixes.length; i++) {
+        if (p === internalPrefixes[i] || p.indexOf(internalPrefixes[i] + '/') === 0) {
+          return;
+        }
+      }
+      var u = document.createElement('script');
+      u.defer = true;
+      u.src = 'https://umami-three-lac.vercel.app/script.js';
+      u.setAttribute('data-website-id', '3eb7eaad-2d3a-48a7-af44-ee83b113074f');
+      document.head.appendChild(u);
+
+      var pv = document.createElement('script');
+      pv.defer = true;
+      pv.src = 'https://www.pvuv.ai/f.js';
+      pv.setAttribute('data-site', 'JBYbHezK');
+      pv.setAttribute('data-api', 'https://in.pvuv.ai');
+      document.head.appendChild(pv);
+    })();
+  </script>
 </head>
 
 <body>
@@ -976,16 +999,24 @@ print(response.choices[0].message.content)</pre>
     })();
   </script>
   </div>
-  <!--Start of Tawk.to Script-->
+  <!--Start of Tawk.to Script (deferred after load/interaction to protect LCP) -->
   <script type="text/javascript">
     var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
     (function () {
-      var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
-      s1.async = true;
-      s1.src = 'https://embed.tawk.to/6aa1016254084334472a6b8b/1k22eqrqf';
-      s1.charset = 'UTF-8';
-      s1.setAttribute('crossorigin', '*');
-      s0.parentNode.insertBefore(s1, s0);
+      var loaded = false;
+      function loadTawk() {
+        if (loaded) return;
+        loaded = true;
+        var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+        s1.async = true;
+        s1.src = 'https://embed.tawk.to/6aa1016254084334472a6b8b/1k22eqrqf';
+        s1.charset = 'UTF-8';
+        s1.setAttribute('crossorigin', '*');
+        s0.parentNode.insertBefore(s1, s0);
+      }
+      window.addEventListener('load', function () { setTimeout(loadTawk, 3500); });
+      window.addEventListener('pointerdown', loadTawk, { once: true, passive: true });
+      window.addEventListener('scroll', loadTawk, { once: true, passive: true });
     })();
   </script>
   <!--End of Tawk.to Script-->
