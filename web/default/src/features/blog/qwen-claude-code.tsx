@@ -29,7 +29,7 @@ export function QwenClaudeCodeBlogFeature() {
   const { t } = useTranslation()
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
-  const userToken = auth.user ? `sk-apivale-${auth.user.username}-key` : 'sk-YOUR_APIVEL_API_KEY'
+  const userToken = auth.user ? `sk-apivel-${auth.user.username}-key` : 'sk-YOUR_APIVEL_API_KEY'
 
   useEffect(() => {
     document.title = 'How to Connect Qwen 3.8 to Claude Code CLI | APIVEL Blog'
