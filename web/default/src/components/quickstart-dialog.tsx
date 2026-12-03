@@ -229,7 +229,7 @@ export function QuickstartDialog({ open, onOpenChange }: QuickstartDialogProps) 
     }
   }, [open, isMobile, apiKey, mobileTipShown, t])
 
-  const displayKey = apiKey || 'sk-apivale-your-api-key-here'
+  const displayKey = apiKey || 'sk-apivel-your-api-key-here'
 
   // Cherry Studio one-click URL
   const cherryConfig = encodeURIComponent(
@@ -1050,7 +1050,7 @@ main();`,
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <code className="text-xs font-mono font-semibold text-primary truncate select-all">
-                    {loadingKey ? 'sk-...' : (apiKey ? `${apiKey.substring(0, 14)}...` : 'sk-apivale-***')}
+                    {loadingKey ? 'sk-...' : (apiKey ? `${apiKey.substring(0, 14)}...` : 'sk-apivel-***')}
                   </code>
                   <Button
                     size="sm"

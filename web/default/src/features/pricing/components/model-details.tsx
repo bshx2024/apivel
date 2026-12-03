@@ -982,6 +982,28 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
           />
 
           <ModelDetailsProviderInfo model={props.model} />
+
+          {props.model.model_name.toLowerCase().startsWith('deepseek') && (
+            <div className='border-border/70 bg-muted/30 rounded-xl border p-4 text-sm'>
+              <p className='font-semibold'>
+                {t('Related DeepSeek Guides & Roadmap')}
+              </p>
+              <div className='mt-2 flex flex-wrap gap-3 text-xs'>
+                <a
+                  href='/deepseek-api-pricing'
+                  className='text-primary hover:underline font-medium'
+                >
+                  {t('DeepSeek API Pricing (Per-1M Tokens, Cache & Free Tier) →')}
+                </a>
+                <a
+                  href='/blog/deepseek-v5-release-date-api-leaks-roadmap/'
+                  className='text-primary hover:underline font-medium'
+                >
+                  {t('DeepSeek V5 Release Date, API Roadmap & Leaks →')}
+                </a>
+              </div>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value='performance' className='outline-none'>
@@ -1085,6 +1107,74 @@ export function ModelDetails() {
   }
 
   if (!model) {
+    const qwen4Guides: Record<
+      string,
+      { title: string; subtitle: string; blogUrl: string; blogTitle: string; altModel: string }
+    > = {
+      'qwen4-27b': {
+        title: 'qwen4-27b API Pricing & Benchmarks',
+        subtitle:
+          'Alibaba Qwen 4 27B dense/coding tier overview. Looking for live production Qwen endpoints right now? Use qwen3.8-max or qwen3.8-flash on APIVEL with $0.20 free credit.',
+        blogUrl: '/blog/qwen-4-27b-api-pricing-benchmarks/',
+        blogTitle: 'Read Qwen 4 27B API Pricing & Benchmarks →',
+        altModel: 'qwen3.8-max',
+      },
+      'qwen4-flash': {
+        title: 'qwen4-flash API Pricing & Benchmarks',
+        subtitle:
+          'Alibaba Qwen 4 Flash ultra-low-cost tier overview. Looking for live production Qwen endpoints right now? Use qwen3.8-flash on APIVEL starting at $0.113/M input tokens.',
+        blogUrl: '/blog/qwen-4-flash-api-pricing-benchmarks/',
+        blogTitle: 'Read Qwen 4 Flash API Pricing & Benchmarks →',
+        altModel: 'qwen3.8-flash',
+      },
+    }
+    const qwen4Guide = modelId ? qwen4Guides[modelId.toLowerCase()] : undefined
+    if (qwen4Guide) {
+      return (
+        <PublicLayout>
+          <div className='mx-auto max-w-3xl px-4 py-6 sm:px-6'>
+            <Button
+              variant='ghost'
+              size='sm'
+              onClick={handleBack}
+              className='text-muted-foreground hover:text-foreground mb-4 h-auto gap-1 px-0 py-1 text-xs'
+            >
+              <ArrowLeft className='size-3.5' />
+              {t('Back')}
+            </Button>
+            <div className='border-border/70 bg-card space-y-4 rounded-2xl border p-6'>
+              <h1 className='text-2xl font-bold tracking-tight'>
+                {qwen4Guide.title}
+              </h1>
+              <p className='text-muted-foreground text-sm leading-relaxed'>
+                {qwen4Guide.subtitle}
+              </p>
+              <div className='flex flex-wrap gap-3 pt-2'>
+                <a
+                  href={`/pricing/${qwen4Guide.altModel}`}
+                  className='bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center rounded-lg px-4 py-2 text-xs font-semibold'
+                >
+                  {`Try ${qwen4Guide.altModel} Live Pricing →`}
+                </a>
+                <a
+                  href={qwen4Guide.blogUrl}
+                  className='border-border hover:bg-muted inline-flex items-center rounded-lg border px-4 py-2 text-xs font-semibold'
+                >
+                  {qwen4Guide.blogTitle}
+                </a>
+                <a
+                  href='/qwen-api-pricing'
+                  className='border-border hover:bg-muted inline-flex items-center rounded-lg border px-4 py-2 text-xs font-semibold'
+                >
+                  {t('Qwen API Pricing Guide →')}
+                </a>
+              </div>
+            </div>
+          </div>
+        </PublicLayout>
+      )
+    }
+
     return (
       <PublicLayout>
         <div className='mx-auto max-w-2xl px-4 text-center sm:px-6'>

@@ -106,6 +106,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://apivel.com/pricing/qwen4-27b</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://apivel.com/pricing/qwen4-flash</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://apivel.com/pricing/glm-5.3-flash</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
