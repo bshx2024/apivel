@@ -95,6 +95,8 @@ function RefundPolicyPage() {
                 <br />
                 <strong>Email:</strong> <a href='mailto:support@apivel.com' className='text-blue-500 hover:underline'>support@apivel.com</a>
                 <br />
+                <strong>Operator:</strong> Astrapix LLC (30 N Gould St, Ste R, Sheridan, WY 82801, US)
+                <br />
                 <strong>Subject Line:</strong> Refund Request - [Your Developer Account Email]
                 <br />
                 <strong>Required Details:</strong> Account username, checkout invoice number, date of transaction, and reason for the refund request.

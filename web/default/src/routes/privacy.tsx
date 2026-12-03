@@ -172,7 +172,7 @@ function PrivacyPolicyPage() {
             <section className='space-y-2.5'>
               <h2 className='text-lg font-bold text-foreground'>14. Contact & Data Protection Inquiries</h2>
               <p>
-                The Service is operated by <strong>Astrapix LLC</strong>.
+                The Service is operated by <strong>Astrapix LLC</strong> (Registered Address: 30 N Gould St, Ste R, Sheridan, WY 82801, US).
                 <br />
                 For any privacy questions, Data Processing Agreement (DPA) requests, or data subject access requests, please contact our compliance team at <a href='mailto:support@apivel.com' className='text-blue-500 hover:underline'>support@apivel.com</a>.
               </p>

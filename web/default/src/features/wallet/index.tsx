@@ -683,7 +683,7 @@ glm-5.3-flash`
               <div className='rounded-xl border border-border/70 bg-card/60 p-3.5 space-y-1 shadow-2xs backdrop-blur-xs'>
                 <div className='flex items-center gap-2 text-xs font-bold text-foreground'>
                   <Zap className='h-4 w-4 text-primary' />
-                  <span>{t('No China Phone/KYC Required')}</span>
+                  <span>{t('Standard Global USD Billing')}</span>
                 </div>
                 <p className='text-[11px] text-muted-foreground leading-relaxed'>
                   {t('Direct global access to DeepSeek V4, Qwen 3.8 Max, GLM 5.3 & Kimi without domestic verification.')}

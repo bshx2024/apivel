@@ -121,6 +121,8 @@ function ContactPage() {
           <p>
             <strong>Service Operator:</strong> Astrapix LLC
             <br />
+            <strong>Registered Address:</strong> 30 N Gould St, Ste R, Sheridan, WY 82801, US
+            <br />
             <strong>Platform:</strong> APIVEL (https://apivel.com)
             <br />
             <strong>Contact:</strong> <a href='mailto:support@apivel.com' className='text-blue-500 hover:underline'>support@apivel.com</a>

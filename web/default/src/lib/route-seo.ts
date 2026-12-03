@@ -66,7 +66,7 @@ const STATIC_ROUTE_META: Record<string, RouteSeoMeta> = {
   '/': {
     title: 'Chinese AI API Gateway: DeepSeek, Qwen, GLM & Kimi | APIVEL',
     description:
-      'OpenAI-compatible Chinese AI API gateway for DeepSeek, Qwen, GLM & Kimi. No +86 phone KYC, zero 503 errors, instant PayPal & Stripe from $0.10/M tokens.',
+      'OpenAI-compatible Chinese AI API gateway for DeepSeek, Qwen, GLM & Kimi. 99.9% SLA failover, standard developer onboarding, PayPal & Stripe from $0.10/M tokens.',
   },
   '/pricing': {
     title:
@@ -97,7 +97,7 @@ const STATIC_ROUTE_META: Record<string, RouteSeoMeta> = {
   '/sign-up': {
     title: 'Create an Account — $0.20 Free Credit | APIVEL',
     description:
-      'Register an APIVEL developer account with zero KYC and get $0.20 free API credit for DeepSeek, Qwen, GLM, and Kimi.',
+      'Register an APIVEL developer account and get $0.20 free API credit for DeepSeek, Qwen, GLM, and Kimi.',
   },
   '/privacy': {
     title: 'Privacy Policy | APIVEL',

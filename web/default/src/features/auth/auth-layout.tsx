@@ -194,7 +194,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
                   100,000 API Tokens Welcome Pass
                   <span className='text-[10px] font-normal text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded'>Instant Access</span>
                 </h4>
-                <p className='text-neutral-400 text-xs leading-normal'>Start testing 20+ LLM requests immediately with zero KYC verification delays.</p>
+                <p className='text-neutral-400 text-xs leading-normal'>Start testing 20+ LLM requests immediately with standard developer onboarding and instant API key provisioning.</p>
               </div>
             </div>
 

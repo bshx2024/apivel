@@ -77,7 +77,7 @@ export function Hero(props: HeroProps) {
             className='group inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 backdrop-blur-md hover:bg-blue-500/20 hover:border-blue-500/50 transition-all shadow-sm'
           >
             <span className='size-2 rounded-full bg-emerald-500 animate-pulse' />
-            <span>{t('⚡ Zero 503 Overloads • No Mainland Phone (+86) Required • Instant PayPal Access →')}</span>
+            <span>{t('⚡ OpenAI-Compatible Multi-Model Gateway • 99.9% SLA • Instant PayPal Access →')}</span>
           </Link>
         </div>
 
@@ -101,7 +101,7 @@ export function Hero(props: HeroProps) {
           className='landing-animate-fade-up text-muted-foreground/60 mt-1.5 max-w-xl text-[11px] leading-relaxed opacity-0 hidden sm:block'
           style={{ animationDelay: '130ms' }}
         >
-          {t('Prepaid pay-as-you-go billing with zero 503 overload errors, no KYC phone verification, and instant global PayPal checkout.')}
+          {t('Prepaid pay-as-you-go billing with zero 503 overload errors, standardized developer onboarding, multi-region failover, and instant global PayPal checkout.')}
         </p>
 
         <div

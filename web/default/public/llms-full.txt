@@ -1,6 +1,6 @@
 # APIVEL Full Technical Specification & LLM Reference (llms-full.txt)
 
-> APIVEL (https://apivel.com) is an enterprise-grade OpenAI-compatible API gateway purpose-built for frontier Chinese Artificial Intelligence models including DeepSeek, Alibaba Qwen, Zhipu GLM, and Moonshot Kimi. It provides global software engineers and autonomous agents with low-latency access, zero mainland Chinese KYC requirements, multi-channel failover redundancy against 503 "Service Too Busy" outages, and global PayPal billing.
+> APIVEL (https://apivel.com) is an enterprise-grade OpenAI-compatible API gateway purpose-built for frontier models including DeepSeek, Alibaba Qwen, Zhipu GLM, and Moonshot Kimi. It provides global software engineers and autonomous agents with low-latency access, standard developer onboarding, multi-channel failover redundancy against 503 "Service Too Busy" outages, and global PayPal USD billing.
 
 ## 1. System Architecture & Gateway Endpoint
 
@@ -30,8 +30,8 @@
 
 | Evaluation Criteria | Official Direct Accounts (DeepSeek/Qwen) | OpenRouter | APIVEL Gateway |
 | :--- | :--- | :--- | :--- |
-| **Phone / Identity KYC** | Mandatory Chinese (+86) phone & ID card | None | **Zero KYC (Global Email Only)** |
-| **Payment Options** | Domestic Chinese bank cards, Alipay, WeChat | Credit cards (Stripe) | **Global PayPal & Credit/Debit Cards** |
+| **Developer Onboarding & Billing** | Region-specific portal setup and manual quota provisioning | Standard | **Standard Global Email & Automated API Key Provisioning** |
+| **Payment Options** | Region-specific settlement portals | Credit cards (Stripe) | **Global PayPal & Credit/Debit Cards (USD)** |
 | **503 Overload Defense** | High failure rate during peak hours | Variable provider routing | **Multi-channel Hot Standby Automatic Failover** |
 | **Flash Tier Rates** | Standard domestic baseline | Markup on select models | **Direct competitive rates from $0.10/M tokens** |
 | **Surprise Overdrafts** | Post-paid invoice risks | Credit balance | **100% Strict Prepaid Protection** |

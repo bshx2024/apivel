@@ -54,8 +54,8 @@ export function FAQ() {
 
   const faqItems = [
     {
-      q: "How to buy DeepSeek API without a Chinese (+86) phone number?",
-      a: "Official DeepSeek accounts require domestic Chinese (+86) SMS verification and local bank cards. APIVEL provides a drop-in OpenAI-compatible gateway that accepts global email registration and instant PayPal billing with zero KYC required."
+      q: "How do global developers integrate DeepSeek and Qwen via APIVEL?",
+      a: "APIVEL (operated by Astrapix LLC) provides a unified, OpenAI-compatible enterprise API gateway with multi-channel failover, standardized developer email onboarding, and transparent USD billing."
     },
     {
       q: "How does APIVEL prevent DeepSeek's frequent 503 \"Service Too Busy\" outages?",
@@ -139,7 +139,7 @@ export function FAQ() {
               {t("How to Access Chinese AI APIs in 3 Simple Steps")}
             </h2>
             <p className="text-muted-foreground text-xs leading-relaxed max-w-3xl">
-              {t("Start routing requests to DeepSeek V3/R1, Qwen 2.5/3.8, GLM-5.2, Moonshot Kimi K3, and Doubao with zero KYC requirements in under 2 minutes.")}
+              {t("Start routing requests to DeepSeek V3/R1, Qwen 2.5/3.8, GLM-5.2, Moonshot Kimi K3, and Doubao with standard developer email registration and automated API key provisioning in under 2 minutes.")}
             </p>
           </div>
 
@@ -147,7 +147,7 @@ export function FAQ() {
             <div className="border border-border/30 bg-muted/20 p-5 rounded-xl space-y-2">
               <span className="text-blue-400 font-extrabold text-sm block">{t("Step 1: Get Your Free API Key")}</span>
               <p className="text-muted-foreground text-xs leading-relaxed">
-                {t("Register an APIVEL account with zero KYC verification required. No domestic phone number or identity card needed. Receive free trial credits instantly.")}
+                {t("Register an APIVEL account with standard developer email registration and automated API key provisioning. Receive free trial credits instantly.")}
               </p>
             </div>
             <div className="border border-border/30 bg-muted/20 p-5 rounded-xl space-y-2">
@@ -215,9 +215,9 @@ print(response.choices[0].message.content)`}
                   <td className="p-4 font-semibold text-emerald-400">{t("From $0.10/1M tokens (90%+ savings). 100% prepaid hard-stop guarantee with zero surprise bills.")}</td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-semibold text-foreground">{t("KYC Identity Verification")}</td>
-                  <td className="p-4">{t("Requires Chinese mainland (+86) phone number or real-name ID verification.")}</td>
-                  <td className="p-4 font-semibold text-emerald-400">{t("Zero KYC. Instant global access with no phone or ID verification.")}</td>
+                  <td className="p-4 font-semibold text-foreground">{t("Developer Onboarding & Billing")}</td>
+                  <td className="p-4">{t("Region-specific portal setup and manual quota provisioning.")}</td>
+                  <td className="p-4 font-semibold text-emerald-400">{t("Standard international developer account signup with transparent USD billing and automated invoicing.")}</td>
                 </tr>
                 <tr className="bg-muted/10">
                   <td className="p-4 font-semibold text-foreground">{t("Payment & Top-Up Methods")}</td>

@@ -63,6 +63,7 @@ function ReviewInfoPage() {
               <li><strong>Product Name:</strong> APIVEL</li>
               <li><strong>Product Type:</strong> SaaS / API platform</li>
               <li><strong>Operating Entity:</strong> Astrapix LLC</li>
+              <li><strong>Registered Address:</strong> 30 N Gould St, Ste R, Sheridan, WY 82801, US</li>
               <li><strong>What We Sell:</strong> Paid access to an OpenAI-compatible AI model gateway</li>
               <li><strong>Product Status:</strong> APIVEL is live for approved developers. Some model families and higher usage limits may require approval.</li>
             </ul>

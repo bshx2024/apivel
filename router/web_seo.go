@@ -92,7 +92,7 @@ var staticRouteSEOMeta = map[string]seoMeta{
 	},
 	"/sign-up": {
 		title:       "Create an Account — $0.20 Free Credit | APIVEL",
-		description: "Register an APIVEL developer account with zero KYC and get $0.20 free API credit for DeepSeek, Qwen, GLM, and Kimi.",
+		description: "Register an APIVEL developer account and get $0.20 free API credit for DeepSeek, Qwen, GLM, and Kimi.",
 	},
 	"/privacy": {
 		title:       "Privacy Policy | APIVEL",
