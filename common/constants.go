@@ -153,8 +153,8 @@ var TurnstileSecretKey = ""
 var TelegramBotToken = ""
 var TelegramBotName = ""
 
-var QuotaForNewUser = 100000      // 默认新用户赠送 100,000 Quota（折合 $0.20 免费体验额度）
-var QuotaForEmailNewUser = 100000 // 邮箱注册同样赠送 100,000 Quota（折合 $0.20 免费体验额度）
+var QuotaForNewUser = 0
+var QuotaForEmailNewUser = 25000
 var QuotaForInviter = 0
 var QuotaForInvitee = 0
 var AffRebateRatio = 0.10 // 充值返利比例，默认 10%

@@ -1461,6 +1461,46 @@ func HasUserToppedUp(userId int) bool {
 	return hasPaid
 }
 
+// IsUserHighTrust 判断用户是否为高信用开发者（Google/GitHub/OIDC 认证或来自技术博客/搜索自然引流）
+func IsUserHighTrust(userId int) bool {
+	if userId <= 0 {
+		return false
+	}
+	if common.RedisEnabled && common.RDB != nil {
+		ctx := context.Background()
+		key := fmt.Sprintf("user_trust:%d", userId)
+		val, err := common.RDB.Get(ctx, key).Result()
+		if err == nil {
+			return val == "1"
+		}
+	}
+
+	var user User
+	err := DB.Select("id, github_id, google_id, oidc_id, linux_do_id, first_source").Where("id = ?", userId).First(&user).Error
+	if err != nil {
+		return false
+	}
+
+	firstSource := strings.ToLower(user.FirstSource)
+	isHighTrust := user.GoogleId != "" || user.GitHubId != "" || user.OidcId != "" || user.LinuxDOId != "" ||
+		strings.Contains(firstSource, "blog") ||
+		strings.Contains(firstSource, "google") ||
+		strings.Contains(firstSource, "brave") ||
+		strings.Contains(firstSource, "bing")
+
+	if common.RedisEnabled && common.RDB != nil {
+		ctx := context.Background()
+		key := fmt.Sprintf("user_trust:%d", userId)
+		val := "0"
+		if isHighTrust {
+			val = "1"
+		}
+		_ = common.RDB.Set(ctx, key, val, 1*time.Hour).Err()
+	}
+	return isHighTrust
+}
+
+
 // DisableUserById 禁用指定用户并同步清理缓存
 func DisableUserById(userId int) error {
 	err := DB.Model(&User{}).Where("id = ? AND role != ?", userId, common.RoleRootUser).Update("status", common.UserStatusDisabled).Error

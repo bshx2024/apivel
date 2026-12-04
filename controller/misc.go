@@ -259,7 +259,17 @@ func SendEmailVerification(c *gin.Context) {
 	}
 
 	localPart := parts[0]
-	domainPart := parts[1]
+	domainPart := strings.ToLower(parts[1])
+
+	// 前置拦截苹果 Hide My Email 临时转发别名（形如 word-word.2char@icloud.com）与机刷别名
+	if (domainPart == "icloud.com" || domainPart == "me.com" || domainPart == "mac.com") && (strings.Contains(localPart, "-") || strings.Contains(localPart, "_")) {
+		c.JSON(http.StatusOK, gin.H{
+			"success": false,
+			"message": "系统不支持使用临时转发别名注册，请使用常用个人主邮箱，或点击下方 Google/GitHub 快捷登录",
+		})
+		return
+	}
+
 	if common.EmailDomainRestrictionEnabled {
 		allowed := false
 		for _, domain := range common.EmailDomainWhitelist {

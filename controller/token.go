@@ -207,8 +207,20 @@ func AddToken(c *gin.Context) {
 		common.SysLog("failed to generate token key: " + err.Error())
 		return
 	}
+	userId := c.GetInt("id")
+
+	// 经济学防刷机制：未充值、非高信任（无OAuth/无真实归因）且当前额度为0的邮箱注册账号，禁止生成外部调用令牌
+	userQuota, _ := model.GetUserQuota(userId, false)
+	if userQuota <= 0 && !model.IsAdmin(userId) && !model.HasUserToppedUp(userId) && !model.IsUserHighTrust(userId) {
+		c.JSON(http.StatusOK, gin.H{
+			"success": false,
+			"message": "当前账号额度为0，请先充值或激活账号后再创建令牌",
+		})
+		return
+	}
+
 	cleanToken := model.Token{
-		UserId:             c.GetInt("id"),
+		UserId:             userId,
 		Name:               token.Name,
 		Key:                key,
 		CreatedTime:        common.GetTimestamp(),

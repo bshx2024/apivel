@@ -333,6 +333,18 @@ func Register(c *gin.Context) {
 			})
 			return
 		}
+		parts := strings.Split(user.Email, "@")
+		if len(parts) == 2 {
+			localPart := parts[0]
+			domainPart := strings.ToLower(parts[1])
+			if (domainPart == "icloud.com" || domainPart == "me.com" || domainPart == "mac.com") && (strings.Contains(localPart, "-") || strings.Contains(localPart, "_")) {
+				c.JSON(http.StatusOK, gin.H{
+					"success": false,
+					"message": "系统不支持使用临时转发别名注册，请使用常用个人主邮箱，或点击下方 Google/GitHub 快捷登录",
+				})
+				return
+			}
+		}
 	}
 	if common.EmailVerificationEnabled {
 		if user.Email == "" || user.VerificationCode == "" {

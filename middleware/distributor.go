@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -71,6 +72,50 @@ func Distribute() func(c *gin.Context) {
 				if _, ok := tokenModelLimit[matchName]; !ok {
 					abortWithOpenAiMessage(c, http.StatusForbidden, i18n.T(c, i18n.MsgDistributorTokenModelForbidden, map[string]any{"Model": modelRequest.Model}))
 					return
+				}
+			}
+
+			// 风控兜底：未充值且非高信用（无OAuth且无博客引流归因）的普通用户，强制限制只能访问体验模型
+			userId := c.GetInt("id")
+			if !model.IsAdmin(userId) && !model.HasUserToppedUp(userId) && !model.IsUserHighTrust(userId) {
+				allowedTrialModels := map[string]bool{
+					"deepseek-v4-flash": true, "deepseek-v4.1-flash": true, "deepseek-v4-pro": true,
+					"deepseek-chat": true, "deepseek-v3": true, "deepseek-reasoner": true,
+					"qwen3.8-flash": true, "qwen3.8-max": true, "qwen3.8-omni-flash": true,
+					"glm-5.3-flash": true, "glm-5.3": true, "glm-5.3-flashx": true,
+					"kimi-k3": true,
+				}
+				matchName := ratio_setting.FormatMatchingModelName(modelRequest.Model)
+				if !allowedTrialModels[matchName] {
+					abortWithOpenAiMessage(c, http.StatusForbidden, "体验额度仅支持基础体验与特选模型（DeepSeek V4/Flash, Qwen 3.8, GLM-5.3 等）。充值任意金额即可畅享全网所有模型！")
+					return
+				}
+
+				// 体验账号单并发 (Concurrency=1) 与低频控 (RPM=5) 限制，彻底消灭黑产多线程脚本套利
+				if common.RedisEnabled && common.RDB != nil {
+					ctx := context.Background()
+					// 1. 单并发限制：若当前用户有正在处理中的请求，拒绝并发
+					concurrencyKey := fmt.Sprintf("trial:concurrency:%d", userId)
+					success, err := common.RDB.SetNX(ctx, concurrencyKey, "1", 90*time.Second).Result()
+					if err == nil && !success {
+						abortWithOpenAiMessage(c, http.StatusTooManyRequests, "体验账号当前正在处理请求，体验额度仅支持单并发调用。充值即可解除并发限制！")
+						return
+					}
+					// 请求结束后释放并发锁
+					defer common.RDB.Del(context.Background(), concurrencyKey)
+
+					// 2. 频控限制：每分钟最多 5 次请求 (RPM = 5)
+					rpmKey := fmt.Sprintf("trial:rpm:%d:%d", userId, time.Now().Unix()/60)
+					reqCount, err := common.RDB.Incr(ctx, rpmKey).Result()
+					if err == nil {
+						if reqCount == 1 {
+							common.RDB.Expire(ctx, rpmKey, 65*time.Second)
+						}
+						if reqCount > 5 {
+							abortWithOpenAiMessage(c, http.StatusTooManyRequests, "体验账号调用频率已达上限（5次/分钟）。充值任意金额即可享受全速无限制调用！")
+							return
+						}
+					}
 				}
 			}
 
