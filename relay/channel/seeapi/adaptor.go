@@ -62,6 +62,24 @@ func (a *Adaptor) ConvertOpenAIRequest(c *gin.Context, info *relaycommon.RelayIn
 	}
 
 	textInput, imageURL := extractModerationInput(request.Input)
+	if modelName == "video-nsfw-filter" {
+		videoURL := imageURL
+		if videoURL == "" {
+			videoURL = textInput
+		}
+		if videoURL == "" {
+			return nil, errors.New("seeapi adaptor: video_url is required for video moderation")
+		}
+		info.UpstreamModelName = modelName
+		return &InferenceRequest{
+			Model:    modelName,
+			Endpoint: "video-moderation",
+			Provider: "seeapi",
+			Input: map[string]any{
+				"video_url": videoURL,
+			},
+		}, nil
+	}
 	if imageURL != "" || modelName == "nsfw-filter" || modelName == "nsfw-filter-2" {
 		if imageURL == "" {
 			return nil, errors.New("seeapi adaptor: image_url is required for image moderation")

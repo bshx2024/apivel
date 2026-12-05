@@ -131,6 +131,15 @@ func testChannel(channel *model.Channel, testModel string, endpointType string, 
 		if strings.HasSuffix(testModel, ratio_setting.CompactModelSuffix) {
 			requestPath = "/v1/responses/compact"
 		}
+
+		// SeeAPI moderation & image models
+		if channel.Type == constant.ChannelTypeSeeAPI {
+			if strings.Contains(testModel, "nsfw") || strings.Contains(testModel, "moderation") {
+				requestPath = "/v1/moderations"
+			} else {
+				requestPath = "/v1/images/generations"
+			}
+		}
 	}
 	if strings.HasPrefix(requestPath, "/v1/responses/compact") {
 		testModel = ratio_setting.WithCompactModelSuffix(testModel)
@@ -745,6 +754,27 @@ func buildTestRequest(model string, endpointType string, channel *model.Channel,
 	}
 
 	// 自动检测逻辑（保持原有行为）
+	if channel != nil && channel.Type == constant.ChannelTypeSeeAPI {
+		if model == "nsfw-filter" || model == "nsfw-filter-2" {
+			return &dto.GeneralOpenAIRequest{
+				Model: model,
+				Input: "https://apivel.com/logo.png",
+			}
+		}
+		if strings.Contains(model, "nsfw") || strings.Contains(model, "moderation") {
+			return &dto.GeneralOpenAIRequest{
+				Model: model,
+				Input: "Hello, this is a channel test.",
+			}
+		}
+		return &dto.ImageRequest{
+			Model:  model,
+			Prompt: "a cute cat",
+			N:      lo.ToPtr(uint(1)),
+			Size:   "1024x1024",
+		}
+	}
+
 	if strings.Contains(strings.ToLower(model), "rerank") {
 		return &dto.RerankRequest{
 			Model:     model,

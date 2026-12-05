@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
@@ -240,6 +241,30 @@ func updateChannelAPI2GPTBalance(channel *model.Channel) (float64, error) {
 	return response.TotalRemaining, nil
 }
 
+type SeeAPICreditsResponse struct {
+	TotalCredit   float64 `json:"total_credit"`
+	DebtCredit    float64 `json:"debt_credit"`
+	DisplayCredit float64 `json:"display_credit"`
+}
+
+func updateChannelSeeAPIBalance(channel *model.Channel) (float64, error) {
+	baseURL := strings.TrimRight(channel.GetBaseURL(), "/")
+	if baseURL == "" {
+		baseURL = constant.ChannelBaseURLs[constant.ChannelTypeSeeAPI]
+	}
+	url := fmt.Sprintf("%s/v1/credits", baseURL)
+	body, err := GetResponseBody("GET", url, channel, GetAuthHeader(channel.Key))
+	if err != nil {
+		return 0, err
+	}
+	var resp SeeAPICreditsResponse
+	if err := common.Unmarshal(body, &resp); err != nil {
+		return 0, err
+	}
+	channel.UpdateBalance(resp.TotalCredit)
+	return resp.TotalCredit, nil
+}
+
 func updateChannelSiliconFlowBalance(channel *model.Channel) (float64, error) {
 	url := "https://api.siliconflow.cn/v1/user/info"
 	body, err := GetResponseBody("GET", url, channel, GetAuthHeader(channel.Key))
@@ -386,6 +411,8 @@ func updateChannelBalance(channel *model.Channel) (float64, error) {
 		return updateChannelOpenRouterBalance(channel)
 	case constant.ChannelTypeMoonshot:
 		return updateChannelMoonshotBalance(channel)
+	case constant.ChannelTypeSeeAPI:
+		return updateChannelSeeAPIBalance(channel)
 	default:
 		return 0, errors.New("尚未实现")
 	}
