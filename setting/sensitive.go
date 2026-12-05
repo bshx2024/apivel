@@ -1,9 +1,19 @@
 package setting
 
-import "strings"
+import (
+	"os"
+	"strings"
+)
 
 var CheckSensitiveEnabled = true
 var CheckSensitiveOnPromptEnabled = true
+
+// SeeAPIModerationEnabled enables inbound prompt safety screening via SeeAPI text-nsfw-filter.
+var SeeAPIModerationEnabled = true
+var SeeAPIKey = ""
+var SeeAPIBaseURL = "https://api.seeapi.com"
+var SeeAPITextModel = "text-nsfw-filter"
+var SeeAPIFailOpen = true
 
 //var CheckSensitiveOnCompletionEnabled = true
 
@@ -36,6 +46,17 @@ func SensitiveWordsFromString(s string) {
 
 func ShouldCheckPromptSensitive() bool {
 	return CheckSensitiveEnabled && CheckSensitiveOnPromptEnabled
+}
+
+func GetSeeAPIKey() string {
+	if k := strings.TrimSpace(SeeAPIKey); k != "" {
+		return k
+	}
+	return strings.TrimSpace(os.Getenv("SEEAPI_API_KEY"))
+}
+
+func ShouldCheckSeeAPIModeration() bool {
+	return CheckSensitiveEnabled && SeeAPIModerationEnabled && GetSeeAPIKey() != ""
 }
 
 //func ShouldCheckCompletionSensitive() bool {

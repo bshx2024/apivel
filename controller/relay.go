@@ -132,10 +132,11 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 	}
 
 	needSensitiveCheck := setting.ShouldCheckPromptSensitive()
+	needSeeAPICheck := setting.ShouldCheckSeeAPIModeration() && relayInfo.RelayMode != relayconstant.RelayModeModerations
 	needCountToken := constant.CountToken
 	// Avoid building huge CombineText (strings.Join) when token counting and sensitive check are both disabled.
 	var meta *types.TokenCountMeta
-	if needSensitiveCheck || needCountToken {
+	if needSensitiveCheck || needSeeAPICheck || needCountToken {
 		meta = request.GetTokenCountMeta()
 	} else {
 		meta = fastTokenCountMetaForPricing(request)
@@ -156,6 +157,22 @@ func Relay(c *gin.Context, relayFormat types.RelayFormat) {
 		if contains {
 			logger.LogWarn(c, fmt.Sprintf("user sensitive words detected: %s", strings.Join(words, ", ")))
 			newAPIError = types.NewError(err, types.ErrorCodeSensitiveWordsDetected)
+			return
+		}
+	}
+
+	if needSeeAPICheck && meta != nil && meta.CombineText != "" {
+		flagged, categories, modErr := service.CheckSeeAPIText(c.Request.Context(), meta.CombineText)
+		if modErr != nil {
+			logger.LogWarn(c, fmt.Sprintf("SeeAPI moderation check error: %v", modErr))
+			if !setting.SeeAPIFailOpen {
+				newAPIError = types.NewErrorWithStatusCode(errors.New("Content safety check temporarily unavailable"), types.ErrorCodeSensitiveWordsDetected, http.StatusServiceUnavailable, types.ErrOptionWithSkipRetry(), types.ErrOptionWithNoRecordErrorLog())
+				return
+			}
+		} else if flagged {
+			logger.LogWarn(c, fmt.Sprintf("SeeAPI moderation flagged request: categories=%v, user=%d", categories, relayInfo.UserId))
+			errMsg := fmt.Sprintf("Content safety policy violation: Input rejected by automated moderation (%s).", strings.Join(categories, ", "))
+			newAPIError = types.NewErrorWithStatusCode(errors.New(errMsg), types.ErrorCodeSensitiveWordsDetected, http.StatusBadRequest, types.ErrOptionWithSkipRetry(), types.ErrOptionWithNoRecordErrorLog())
 			return
 		}
 	}

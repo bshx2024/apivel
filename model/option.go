@@ -201,6 +201,10 @@ func InitOptionMap() {
 	common.OptionMap["SelfUseModeEnabled"] = strconv.FormatBool(operation_setting.SelfUseModeEnabled)
 	common.OptionMap["ModelRequestRateLimitEnabled"] = strconv.FormatBool(setting.ModelRequestRateLimitEnabled)
 	common.OptionMap["CheckSensitiveOnPromptEnabled"] = strconv.FormatBool(setting.CheckSensitiveOnPromptEnabled)
+	common.OptionMap["SeeAPIModerationEnabled"] = strconv.FormatBool(setting.SeeAPIModerationEnabled)
+	common.OptionMap["SeeAPIFailOpen"] = strconv.FormatBool(setting.SeeAPIFailOpen)
+	common.OptionMap["SeeAPIKey"] = setting.SeeAPIKey
+	common.OptionMap["SeeAPIBaseURL"] = setting.SeeAPIBaseURL
 	common.OptionMap["StopOnSensitiveEnabled"] = strconv.FormatBool(setting.StopOnSensitiveEnabled)
 	common.OptionMap["SensitiveWords"] = setting.SensitiveWordsToString()
 	common.OptionMap["StreamCacheQueueLength"] = strconv.Itoa(setting.StreamCacheQueueLength)
@@ -350,6 +354,10 @@ func updateOptionMap(key string, value string) (err error) {
 			operation_setting.SelfUseModeEnabled = boolValue
 		case "CheckSensitiveOnPromptEnabled":
 			setting.CheckSensitiveOnPromptEnabled = boolValue
+		case "SeeAPIModerationEnabled":
+			setting.SeeAPIModerationEnabled = boolValue
+		case "SeeAPIFailOpen":
+			setting.SeeAPIFailOpen = boolValue
 		case "ModelRequestRateLimitEnabled":
 			setting.ModelRequestRateLimitEnabled = boolValue
 		case "StopOnSensitiveEnabled":
@@ -626,6 +634,10 @@ func updateOptionMap(key string, value string) (err error) {
 		common.QuotaPerUnit, _ = strconv.ParseFloat(value, 64)
 	case "SensitiveWords":
 		setting.SensitiveWordsFromString(value)
+	case "SeeAPIKey":
+		setting.SeeAPIKey = strings.TrimSpace(value)
+	case "SeeAPIBaseURL":
+		setting.SeeAPIBaseURL = strings.TrimSpace(value)
 	case "AutomaticDisableKeywords":
 		operation_setting.AutomaticDisableKeywordsFromString(value)
 	case "AutomaticDisableStatusCodes":
