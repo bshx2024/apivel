@@ -1,5 +1,7 @@
 package seeapi
 
+import "encoding/json"
+
 type InferenceRequest struct {
 	Model    string         `json:"model"`
 	Endpoint string         `json:"endpoint"`
@@ -13,11 +15,11 @@ type CategoryDetail struct {
 }
 
 type InferenceResultData struct {
-	Flagged     bool                      `json:"flagged"`
-	Threshold   float64                   `json:"threshold"`
-	Categories  map[string]CategoryDetail `json:"categories"`
-	NSFW        []string                  `json:"nsfw,omitempty"`
-	SpecialCare []string                  `json:"special_care,omitempty"`
+	Flagged     bool                       `json:"flagged"`
+	Threshold   float64                    `json:"threshold"`
+	Categories  map[string]json.RawMessage `json:"categories"`
+	NSFW        []string                   `json:"nsfw,omitempty"`
+	SpecialCare []string                   `json:"special_care,omitempty"`
 }
 
 type InferenceAsset struct {
@@ -74,3 +76,4 @@ type OpenAIModerationResponse struct {
 	Model   string                   `json:"model"`
 	Results []OpenAIModerationResult `json:"results"`
 }
+

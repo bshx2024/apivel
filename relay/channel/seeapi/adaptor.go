@@ -284,7 +284,7 @@ func (a *Adaptor) pollUntilDone(info *relaycommon.RelayInfo, taskID string) (*In
 	pollURL := fmt.Sprintf("%s/v1/%s/%s", baseURL, resource, taskID)
 
 	client := &http.Client{Timeout: 15 * time.Second}
-	deadline := time.Now().Add(60 * time.Second)
+	deadline := time.Now().Add(120 * time.Second)
 	delay := 1 * time.Second
 
 	for time.Now().Before(deadline) {
@@ -334,15 +334,27 @@ func writeModerationResponse(c *gin.Context, info *relaycommon.RelayInfo, infRes
 
 	if infResp.Result != nil && infResp.Result.Data != nil {
 		flagged = infResp.Result.Data.Flagged
-		for rawKey, detail := range infResp.Result.Data.Categories {
-			normKey := normalizeModerationCategory(rawKey)
-			if existing, ok := categories[normKey]; ok {
-				categories[normKey] = existing || detail.Flagged
-			} else {
-				categories[normKey] = detail.Flagged
+		for rawKey, rawVal := range infResp.Result.Data.Categories {
+			var detail CategoryDetail
+			if err := common.Unmarshal(rawVal, &detail); err == nil {
+				normKey := normalizeModerationCategory(rawKey)
+				if existing, ok := categories[normKey]; ok {
+					categories[normKey] = existing || detail.Flagged
+				} else {
+					categories[normKey] = detail.Flagged
+				}
+				if existingScore, ok := scores[normKey]; !ok || detail.Score > existingScore {
+					scores[normKey] = detail.Score
+				}
+				continue
 			}
-			if existingScore, ok := scores[normKey]; !ok || detail.Score > existingScore {
-				scores[normKey] = detail.Score
+			var tags []string
+			if err := common.Unmarshal(rawVal, &tags); err == nil {
+				for _, tag := range tags {
+					normTag := normalizeModerationCategory(tag)
+					categories[normTag] = true
+					scores[normTag] = 1.0
+				}
 			}
 		}
 		for _, tag := range infResp.Result.Data.NSFW {
