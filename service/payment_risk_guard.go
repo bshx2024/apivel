@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -159,5 +160,70 @@ func CancelUserPendingTopUps(ctx context.Context, userId int) {
 		logger.LogWarn(ctx, fmt.Sprintf("[PaymentRiskGuard] 作废用户历史待支付订单失败 user_id=%d: %v", userId, err))
 	} else {
 		logger.LogInfo(ctx, fmt.Sprintf("[PaymentRiskGuard] 用户发起新支付，已自动作废此前的待支付订单 user_id=%d", userId))
+	}
+}
+
+// EvaluateTopupRisk performs post-payment multi-dimensional fraud risk scoring without blocking delivery.
+// When the score reaches >= 45, it logs a [SECURITY_ALERT_FRAUD] alert and tags the user's remark.
+func EvaluateTopupRisk(ctx context.Context, tradeNo string) {
+	if tradeNo == "" || model.DB == nil {
+		return
+	}
+
+	topUp := model.GetTopUpByTradeNo(tradeNo)
+	if topUp == nil || topUp.UserId <= 0 {
+		return
+	}
+
+	user, err := model.GetUserById(topUp.UserId, false)
+	if err != nil || user == nil {
+		return
+	}
+
+	score := 0
+	var reasons []string
+
+	// 1. New account (< 2 hours)
+	if user.CreatedAt > 0 && time.Now().Unix()-user.CreatedAt < 7200 {
+		score += 25
+		reasons = append(reasons, "新注册账号(<2h)")
+	}
+
+	// 2. Disposable / temporary email
+	if user.Email != "" && common.IsDisposableEmail(user.Email) {
+		score += 50
+		reasons = append(reasons, "临时/一次性邮箱")
+	}
+
+	// 3. >= 2 failed or expired top-ups within the last 1 hour
+	var recentBadCount int64
+	oneHourAgo := time.Now().Add(-1 * time.Hour).Unix()
+	if err := model.DB.Model(&model.TopUp{}).
+		Where("user_id = ? AND status IN ? AND create_time >= ?",
+			user.Id, []string{common.TopUpStatusFailed, common.TopUpStatusExpired}, oneHourAgo).
+		Count(&recentBadCount).Error; err == nil && recentBadCount >= 2 {
+		score += 30
+		reasons = append(reasons, fmt.Sprintf("1小时内存在%d笔失败/过期订单", recentBadCount))
+	}
+
+	// 4. Register country vs pay country mismatch
+	if user.RegisterCountry != "" && topUp.PayCountry != "" && !strings.EqualFold(user.RegisterCountry, topUp.PayCountry) {
+		score += 20
+		reasons = append(reasons, fmt.Sprintf("国家不一致(注册:%s/支付:%s)", user.RegisterCountry, topUp.PayCountry))
+	}
+
+	if score >= 45 {
+		reasonStr := strings.Join(reasons, ", ")
+		logger.LogError(ctx, fmt.Sprintf("[SECURITY_ALERT_FRAUD] 高危充值预警 user_id=%d trade_no=%s amount=%d money=%.2f provider=%s score=%d reasons=[%s]",
+			user.Id, topUp.TradeNo, topUp.Amount, topUp.Money, topUp.PaymentProvider, score, reasonStr))
+
+		tag := fmt.Sprintf("[%s 风控预警(score=%d): %s]", time.Now().Format("2006-01-02 15:04"), score, reasonStr)
+		newRemark := tag
+		if user.Remark != "" {
+			newRemark = user.Remark + " | " + tag
+		}
+		if err := model.DB.Model(&model.User{}).Where("id = ?", user.Id).Update("remark", newRemark).Error; err != nil {
+			logger.LogWarn(ctx, fmt.Sprintf("[PaymentRiskGuard] 写入用户风控备注失败 user_id=%d: %v", user.Id, err))
+		}
 	}
 }

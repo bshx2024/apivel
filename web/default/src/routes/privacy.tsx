@@ -71,7 +71,7 @@ function PrivacyPolicyPage() {
             <section className='space-y-2.5'>
               <h2 className='text-lg font-bold text-foreground'>4. API Request Data, Transmissions & Zero Model Training</h2>
               <p>
-                <strong>Routing & Transmissions:</strong> When you invoke our API endpoints, your request inputs, prompts, messages, and parameters ("Inputs") are transmitted in real time to the upstream Model Provider (such as DeepSeek, Alibaba Qwen, Zhipu GLM, Moonshot Kimi, Anthropic, or OpenAI) selected by your request header or automatic fallback rules to generate output responses ("Outputs").
+                <strong>Routing & Transmissions:</strong> When you invoke our API endpoints, your request inputs, prompts, messages, and parameters ("Inputs") are transmitted in real time to the upstream Model Provider (such as DeepSeek, Alibaba Qwen, Zhipu GLM, Moonshot Kimi, or ByteDance Doubao) selected by your request header or automatic fallback rules to generate output responses ("Outputs").
               </p>
               <p>
                 <strong>Zero AI Model Training:</strong> APIVEL operates strictly as an infrastructure routing proxy and gateway. We do <strong>not</strong> use, store, harvest, or disclose your proprietary Inputs, prompts, code snippets, or generated Outputs to train, fine-tune, or evaluate any artificial intelligence or machine learning models.

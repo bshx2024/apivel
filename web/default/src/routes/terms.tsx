@@ -47,7 +47,7 @@ function TermsOfServicePage() {
             <section className='space-y-2.5'>
               <h2 className='text-lg font-bold text-foreground'>2. Description of Service & Aggregator Role</h2>
               <p>
-                APIVEL operates a high-performance, developer-focused large language model (LLM) API gateway and aggregator. The Service enables users to route requests across third-party artificial intelligence models and providers (e.g., DeepSeek, Alibaba Qwen, Zhipu GLM, Moonshot Kimi, Anthropic, and OpenAI) through a unified, OpenAI-compatible endpoint with intelligent failover, load balancing, and token-based usage billing.
+                APIVEL operates a high-performance, developer-focused large language model (LLM) API gateway and aggregator. The Service enables users to route requests across third-party artificial intelligence models and providers (e.g., DeepSeek, Alibaba Qwen, Zhipu GLM, Moonshot Kimi, and ByteDance Doubao) through a unified, OpenAI-compatible endpoint with intelligent failover, load balancing, and token-based usage billing.
               </p>
             </section>
 
@@ -176,7 +176,7 @@ function TermsOfServicePage() {
                 <strong>Class Action Waiver:</strong> ALL DISPUTES, CLAIMS, AND CONTROVERSIES ARISING OUT OF OR RELATING TO THESE TERMS MUST BE RESOLVED ON AN INDIVIDUAL BASIS. YOU EXPRESSLY WAIVE ANY RIGHT TO COMMENCE, JOIN, OR PARTICIPATE AS A PLAINTIFF OR CLASS MEMBER IN ANY CLASS ACTION, COLLECTIVE ACTION, OR REPRESENTATIVE PROCEEDING.
               </p>
               <p>
-                <strong>Governing Law & Jurisdiction:</strong> These Terms shall be governed by and construed in accordance with the laws of the People's Republic of China (PRC), without regard to conflict of law principles. Any dispute arising out of or in connection with these Terms shall be submitted exclusively to the competent courts of Beijing, China.
+                <strong>Governing Law & Jurisdiction:</strong> These Terms shall be governed by and construed in accordance with the laws of the State of Wyoming, United States, without regard to conflict of law principles. Any dispute arising out of or in connection with these Terms shall be submitted exclusively to the state or federal courts located in Wyoming, United States.
               </p>
             </section>
 

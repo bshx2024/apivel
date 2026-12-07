@@ -102,7 +102,7 @@ func (*StripeAdaptor) RequestPay(c *gin.Context, req *StripePayRequest) {
 	reference := fmt.Sprintf("new-api-ref-%d-%d-%s", user.Id, time.Now().UnixMilli(), randstr.String(4))
 	referenceId := "ref_" + common.Sha1([]byte(reference))
 
-	payLink, sessionId, err := genStripeLink(referenceId, user.StripeCustomer, user.Email, req.Amount, req.SuccessURL, req.CancelURL)
+	payLink, sessionId, err := genStripeLink(referenceId, id, user.StripeCustomer, user.Email, req.Amount, req.SuccessURL, req.CancelURL)
 	if err != nil {
 		logger.LogError(c.Request.Context(), fmt.Sprintf("Stripe 创建 Checkout Session 失败 user_id=%d trade_no=%s amount=%d error=%q", id, referenceId, req.Amount, err.Error()))
 		c.JSON(http.StatusOK, gin.H{"message": "error", "data": "拉起支付失败"})
@@ -194,6 +194,12 @@ func StripeWebhook(c *gin.Context) {
 		sessionAsyncPaymentSucceeded(ctx, event, callerIp)
 	case stripe.EventTypeCheckoutSessionAsyncPaymentFailed:
 		sessionAsyncPaymentFailed(ctx, event, callerIp)
+	case stripe.EventTypePaymentIntentPaymentFailed:
+		paymentIntentFailed(ctx, event, callerIp)
+	case stripe.EventTypeRadarEarlyFraudWarningCreated:
+		earlyFraudWarningCreated(ctx, event, callerIp)
+	case stripe.EventTypeChargeDisputeCreated:
+		chargeDisputeCreated(ctx, event, callerIp)
 	default:
 		logger.LogInfo(ctx, fmt.Sprintf("Stripe webhook 忽略事件 event_type=%s client_ip=%s", string(event.Type), callerIp))
 	}
@@ -264,7 +270,43 @@ func sessionAsyncPaymentFailed(ctx context.Context, event stripe.Event, callerIp
 		logger.LogError(ctx, fmt.Sprintf("Stripe 标记充值订单失败状态失败 trade_no=%s client_ip=%s error=%q", referenceId, callerIp, err.Error()))
 		return
 	}
+	service.RecordPaymentFailure(ctx, topUp.UserId, referenceId, "stripe_async_payment_failed")
 	logger.LogInfo(ctx, fmt.Sprintf("Stripe 充值订单已标记为失败 trade_no=%s client_ip=%s", referenceId, callerIp))
+}
+
+func paymentIntentFailed(ctx context.Context, event stripe.Event, callerIp string) {
+	tradeNo := event.GetObjectValue("metadata", "trade_no")
+	userIdStr := event.GetObjectValue("metadata", "user_id")
+	declineCode := event.GetObjectValue("last_payment_error", "decline_code")
+	errCode := event.GetObjectValue("last_payment_error", "code")
+	reason := declineCode
+	if reason == "" {
+		reason = errCode
+	}
+	if reason == "" {
+		reason = "payment_intent_failed"
+	}
+
+	userId, _ := strconv.Atoi(userIdStr)
+	logger.LogWarn(ctx, fmt.Sprintf("Stripe payment_intent.payment_failed user_id=%d trade_no=%s reason=%s client_ip=%s", userId, tradeNo, reason, callerIp))
+	if userId > 0 {
+		service.RecordPaymentFailure(ctx, userId, tradeNo, reason)
+	}
+}
+
+func earlyFraudWarningCreated(ctx context.Context, event stripe.Event, callerIp string) {
+	chargeId := event.GetObjectValue("charge")
+	paymentIntentId := event.GetObjectValue("payment_intent")
+	fraudType := event.GetObjectValue("fraud_type")
+	logger.LogError(ctx, fmt.Sprintf("[SECURITY_ALERT_FRAUD] Stripe 早期欺诈预警 (EFW) charge=%s payment_intent=%s fraud_type=%s client_ip=%s", chargeId, paymentIntentId, fraudType, callerIp))
+}
+
+func chargeDisputeCreated(ctx context.Context, event stripe.Event, callerIp string) {
+	chargeId := event.GetObjectValue("charge")
+	reason := event.GetObjectValue("reason")
+	amount := event.GetObjectValue("amount")
+	status := event.GetObjectValue("status")
+	logger.LogError(ctx, fmt.Sprintf("[SECURITY_ALERT_FRAUD] Stripe 拒付争议 (Dispute) charge=%s amount=%s reason=%s status=%s client_ip=%s", chargeId, amount, reason, status, callerIp))
 }
 
 // fulfillOrder is the shared logic for crediting quota after payment is confirmed.
@@ -295,6 +337,7 @@ func fulfillOrder(ctx context.Context, event stripe.Event, referenceId string, c
 		logger.LogError(ctx, fmt.Sprintf("Stripe 充值处理失败 trade_no=%s event_type=%s client_ip=%s error=%q", referenceId, string(event.Type), callerIp, err.Error()))
 		return
 	}
+	service.EvaluateTopupRisk(ctx, referenceId)
 
 	total, _ := strconv.ParseFloat(event.GetObjectValue("amount_total"), 64)
 	currency := strings.ToUpper(event.GetObjectValue("currency"))
@@ -350,7 +393,7 @@ func sessionExpired(ctx context.Context, event stripe.Event) {
 //   - cancelURL: custom URL to redirect when payment is canceled (empty for default)
 //
 // Returns the checkout session URL, session ID, or an error if the session creation fails.
-func genStripeLink(referenceId string, customerId string, email string, amount int64, successURL string, cancelURL string) (string, string, error) {
+func genStripeLink(referenceId string, userId int, customerId string, email string, amount int64, successURL string, cancelURL string) (string, string, error) {
 	if !strings.HasPrefix(setting.StripeApiSecret, "sk_") && !strings.HasPrefix(setting.StripeApiSecret, "rk_") {
 		return "", "", fmt.Errorf("无效的Stripe API密钥")
 	}
@@ -375,8 +418,20 @@ func genStripeLink(referenceId string, customerId string, email string, amount i
 				Quantity: stripe.Int64(amount),
 			},
 		},
-		Mode:                stripe.String(string(stripe.CheckoutSessionModePayment)),
-		AllowPromotionCodes: stripe.Bool(setting.StripePromotionCodesEnabled),
+		Mode:                     stripe.String(string(stripe.CheckoutSessionModePayment)),
+		AllowPromotionCodes:      stripe.Bool(setting.StripePromotionCodesEnabled),
+		BillingAddressCollection: stripe.String(string(stripe.CheckoutSessionBillingAddressCollectionRequired)),
+		PaymentMethodOptions: &stripe.CheckoutSessionPaymentMethodOptionsParams{
+			Card: &stripe.CheckoutSessionPaymentMethodOptionsCardParams{
+				RequestThreeDSecure: stripe.String(string(stripe.CheckoutSessionPaymentMethodOptionsCardRequestThreeDSecureAny)),
+			},
+		},
+		PaymentIntentData: &stripe.CheckoutSessionPaymentIntentDataParams{
+			Metadata: map[string]string{
+				"trade_no": referenceId,
+				"user_id":  strconv.Itoa(userId),
+			},
+		},
 	}
 
 	if "" == customerId {
@@ -509,6 +564,7 @@ func SyncAndVerifyStripeOrder(ctx context.Context, tradeNo string, callerIp stri
 			return false, err
 		}
 		service.ResetPaymentFailure(ctx, topUp.UserId)
+		service.EvaluateTopupRisk(ctx, tradeNo)
 		return true, nil
 	} else if sess.Status == stripe.CheckoutSessionStatusExpired {
 		logger.LogInfo(ctx, fmt.Sprintf("主动对账检测到订单在 Stripe 已过期 trade_no=%s session_id=%s", tradeNo, sess.ID))

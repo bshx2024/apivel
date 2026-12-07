@@ -100,7 +100,7 @@ const FEATURED_ARTICLES: FeaturedArticle[] = [
     id: 'openrouter-alternatives',
     title: 'OpenRouter Alternatives: 5 Best LLM API Gateways in 2026',
     description:
-      'Compare top 5 OpenRouter alternatives. Avoid Stripe card declines with global PayPal billing, unlimited RPM rate limits, and 75% cheaper DeepSeek V4.',
+      'Compare top 5 OpenRouter alternatives with global PayPal and card billing, high-concurrency rate limits, and 75% cheaper DeepSeek V4.',
     slug: '/blog/openrouter-alternatives/',
     category: 'API Gateway',
     badge: "Buyer's Guide",

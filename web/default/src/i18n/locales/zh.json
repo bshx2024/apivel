@@ -924,7 +924,7 @@
     "Compare each vendor's token share over the past month": "对比过去一个月各厂商的 Token 份额",
     "Compare each vendor's token share since launch": "对比自上线以来各厂商的 Token 份额",
     "Compare the most popular models on the platform": "对比平台上最受欢迎的模型",
-    "Compare top 5 OpenRouter alternatives. Avoid Stripe card declines with global PayPal billing, unlimited RPM rate limits, and 75% cheaper DeepSeek V4.": "对比 5 大 OpenRouter 替代平台。通过 PayPal 结算避免 Stripe 拒卡、享受无限制 RPM 以及更低价格的 DeepSeek V4。",
+    "Compare top 5 OpenRouter alternatives with global PayPal and card billing, high-concurrency rate limits, and 75% cheaper DeepSeek V4.": "对比 5 大 OpenRouter 替代平台。支持全球 PayPal 与银行卡结算、高并发速率限制以及更低价格的 DeepSeek V4。",
     "compatible API routes": "兼容 API 路由",
     "Compatible API routes for common AI application workflows": "兼容常见 AI 应用工作流的 API 路由",
     "Complete API documentation with multi-language SDK support": "完整的 API 文档，支持多语言 SDK",
