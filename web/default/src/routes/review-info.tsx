@@ -45,7 +45,7 @@ function ReviewInfoPage() {
         {/* Merchant & Tech Relationship Disclosure Banner */}
         <div className='border-blue-500/20 bg-blue-500/5 rounded-2xl border p-6 max-w-3xl mx-auto space-y-2 text-xs text-muted-foreground/90 leading-relaxed shadow-sm'>
           <p>
-            <strong>APIVEL</strong> (operated by Astrapix LLC) is the commercial SaaS operator and merchant-facing brand for the hosted API gateway service provided at <a href="https://apivel.com" className="text-blue-500 font-medium hover:underline">apivel.com</a>. The service may use or build upon open-source gateway components, and the footer includes required open-source attribution for the underlying technical foundation. Customer accounts, billing, support, legal policies, and hosted service delivery are operated under APIVEL.
+            <strong>APIVEL</strong> is operated globally by <strong>Astrapix LLC</strong> (USA), with technical &amp; operational infrastructure provided by <strong>Beijing Xiaoyouxia Tourism Consulting Co., Ltd.</strong> (北京小游侠旅游咨询有限公司, China). Both entities operate under the same legal representative (Peng Hua) and unified corporate governance for the hosted API gateway service at <a href="https://apivel.com" className="text-blue-500 font-medium hover:underline">apivel.com</a>. The service may use or build upon open-source gateway components, and the footer includes required open-source attribution for the underlying technical foundation. Customer accounts, billing, support, legal policies, and hosted service delivery are operated under APIVEL.
           </p>
         </div>
 
@@ -62,8 +62,9 @@ function ReviewInfoPage() {
             <ul className='space-y-2 text-xs text-muted-foreground leading-relaxed'>
               <li><strong>Product Name:</strong> APIVEL</li>
               <li><strong>Product Type:</strong> SaaS / API platform</li>
-              <li><strong>Operating Entity:</strong> Astrapix LLC</li>
-              <li><strong>Registered Address:</strong> 30 N Gould St, Ste R, Sheridan, WY 82801, US</li>
+              <li><strong>Global Operating Entity:</strong> Astrapix LLC (USA) — 30 N Gould St, Ste R, Sheridan, WY 82801, US</li>
+              <li><strong>Technical &amp; Operational Infrastructure:</strong> Beijing Xiaoyouxia Tourism Consulting Co., Ltd. (北京小游侠旅游咨询有限公司, USCC: 91110112MAE2XB9870) — Room 4-632, Building 14, Liu Lao Gong Zhuang (Beijing Beipao Group Co., Ltd.), Liyuan Town, Tongzhou District, Beijing, China</li>
+              <li><strong>Common Legal Representative:</strong> Peng Hua (彭华)</li>
               <li><strong>What We Sell:</strong> Paid access to an OpenAI-compatible AI model gateway</li>
               <li><strong>Product Status:</strong> APIVEL is live for approved developers. Some model families and higher usage limits may require approval.</li>
             </ul>

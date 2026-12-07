@@ -708,7 +708,7 @@ print(response.choices[0].message.content)</div>
             <p style="margin-bottom: 0; font-size: 14px;">If you have any questions, reply directly to this email or contact us at <a href="mailto:support@apivel.com" style="color: #2563eb; text-decoration: none;">support@apivel.com</a>. We are always here to help!</p>
         </div>
         <div class="footer">
-            <p>&copy; %d %s. Service provided by Astrapix LLC</p>
+            <p>&copy; %d %s. Operated globally by Astrapix LLC (USA). Technical &amp; operational infrastructure by Beijing Xiaoyouxia Tourism Consulting Co., Ltd.</p>
             <p>You received this email because you created an account on %s.</p>
         </div>
     </div>

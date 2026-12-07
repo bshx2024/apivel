@@ -75,7 +75,7 @@ print(response.choices[0].message.content)
 ## Frequently Asked Questions
 
 ### How do global developers integrate DeepSeek and Qwen via APIVEL?
-APIVEL (operated by Astrapix LLC, 30 N Gould St, Ste R, Sheridan, WY 82801, US) provides a unified, OpenAI-compatible enterprise API gateway with multi-channel failover, standardized developer email or Google/GitHub OAuth onboarding, and transparent PayPal or Stripe USD billing.
+APIVEL (operated globally by Astrapix LLC, 30 N Gould St, Ste R, Sheridan, WY 82801, US, with technical & operational infrastructure by Beijing Xiaoyouxia Tourism Consulting Co., Ltd., Beijing, China; common legal representative) provides a unified, OpenAI-compatible enterprise API gateway with multi-channel failover, standardized developer email or Google/GitHub OAuth onboarding, and transparent PayPal or Stripe USD billing.
 
 ### How does DeepSeek API pricing compare to official pricing?
 APIVEL provides transparent per-token pricing for Chinese models, with flash tiers starting at $0.10 per million tokens and $0.20 free starting credit (hundreds of thousands of tokens on flash models) with no credit card required.

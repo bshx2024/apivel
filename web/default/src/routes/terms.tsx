@@ -37,7 +37,7 @@ function TermsOfServicePage() {
             <section className='space-y-2.5'>
               <h2 className='text-lg font-bold text-foreground'>1. Acceptance of Terms</h2>
               <p>
-                These Terms of Service ("Terms") constitute a legally binding agreement between you ("User", "Customer", or "Developer") and Astrapix LLC ("Company", "we", "us", or "APIVEL"), governing your access to and use of the APIVEL platform, API gateway, documentation, client libraries, and developer dashboard (collectively, the "Service").
+                These Terms of Service ("Terms") constitute a legally binding agreement between you ("User", "Customer", or "Developer") and Astrapix LLC ("Company", "we", "us", or "APIVEL"), operated globally by Astrapix LLC (USA) with technical &amp; operational infrastructure provided by its commonly owned affiliate Beijing Xiaoyouxia Tourism Consulting Co., Ltd. (China), governing your access to and use of the APIVEL platform, API gateway, documentation, client libraries, and developer dashboard (collectively, the "Service").
               </p>
               <p>
                 By registering for an account, generating an API key, or making API calls through the Service, you acknowledge that you have read, understood, and agree to be bound by these Terms and our related policies (including our <Link to='/privacy' className='text-blue-500 hover:underline'>Privacy Policy</Link>, <Link to='/refund' className='text-blue-500 hover:underline'>Refund Policy</Link>, and <Link to='/acceptable-use' className='text-blue-500 hover:underline'>Acceptable Use Policy</Link>). If you represent an organization, you represent and warrant that you possess full corporate authority to bind that entity. If you do not agree, do not access or use the Service.
@@ -197,7 +197,7 @@ function TermsOfServicePage() {
             <section className='space-y-2.5'>
               <h2 className='text-lg font-bold text-foreground'>19. Contact & Entity Information</h2>
               <p>
-                The Service is operated by <strong>Astrapix LLC</strong> (Registered Address: 30 N Gould St, Ste R, Sheridan, WY 82801, US).
+                The Service is operated globally by <strong>Astrapix LLC</strong> (Registered Address: 30 N Gould St, Ste R, Sheridan, WY 82801, US), with technical &amp; operational infrastructure provided by <strong>Beijing Xiaoyouxia Tourism Consulting Co., Ltd.</strong> (北京小游侠旅游咨询有限公司, USCC: 91110112MAE2XB9870, Registered Address: Room 4-632, Building 14, Liu Lao Gong Zhuang, Liyuan Town, Tongzhou District, Beijing, China), both under the same legal representative (Peng Hua).
                 <br />
                 For legal inquiries, terms clarifications, or enterprise agreement requests, please contact our team via email at <a href='mailto:support@apivel.com' className='text-blue-500 hover:underline'>support@apivel.com</a>.
               </p>

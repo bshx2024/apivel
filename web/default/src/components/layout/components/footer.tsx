@@ -213,7 +213,7 @@ export function Footer(props: FooterProps) {
         <div className='border-border/30 mt-12 flex flex-col items-center justify-between gap-6 border-t pt-6 sm:flex-row'>
           <div className='flex flex-col gap-1 text-center sm:text-left'>
             <p className='text-muted-foreground/45 text-xs'>
-              &copy; {currentYear} {displayName}. Service provided by Astrapix LLC
+              &copy; {currentYear} {displayName}. Operated globally by Astrapix LLC (USA). Technical &amp; operational infrastructure by Beijing Xiaoyouxia Tourism Consulting Co., Ltd.
             </p>
             <div className='flex items-center justify-center gap-1.5 text-xs text-muted-foreground/50 sm:justify-start'>
               <span className='size-1.5 rounded-full bg-emerald-500 animate-pulse' />

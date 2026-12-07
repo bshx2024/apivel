@@ -57,7 +57,7 @@ function ContactPage() {
   return (
     <PublicLayout>
       <PageTransition className='mx-auto max-w-4xl py-12 px-4 space-y-10'>
-        
+
         {/* Header Section */}
         <div className='text-center space-y-3 max-w-2xl mx-auto'>
           <h1 className='text-3xl font-extrabold tracking-tight sm:text-4xl'>Contact Support</h1>
@@ -119,11 +119,11 @@ function ContactPage() {
         <div className='border-border/30 rounded-xl border bg-muted/5 p-5 text-center text-xs text-muted-foreground/80 max-w-2xl mx-auto leading-relaxed space-y-2'>
           <h4 className='font-bold text-foreground text-sm tracking-tight'>Merchant & Operator Information</h4>
           <p>
-            <strong>Service Operator:</strong> Astrapix LLC
+            <strong>Global Operator:</strong> Astrapix LLC (30 N Gould St, Ste R, Sheridan, WY 82801, US)
             <br />
-            <strong>Registered Address:</strong> 30 N Gould St, Ste R, Sheridan, WY 82801, US
+            <strong>Technical &amp; Operational Infrastructure:</strong> Beijing Xiaoyouxia Tourism Consulting Co., Ltd. (北京小游侠旅游咨询有限公司, USCC: 91110112MAE2XB9870, Room 4-632, Building 14, Liu Lao Gong Zhuang, Liyuan Town, Tongzhou District, Beijing, China)
             <br />
-            <strong>Platform:</strong> APIVEL (https://apivel.com)
+            <strong>Platform:</strong> APIVEL (https://apivel.com) — Both entities share the same legal representative.
             <br />
             <strong>Contact:</strong> <a href='mailto:support@apivel.com' className='text-blue-500 hover:underline'>support@apivel.com</a>
           </p>

@@ -85,6 +85,7 @@ curl -X POST https://api.apivel.com/v1/chat/completions \
 - Accounts halt cleanly when prepaid balance reaches zero; no negative balances or unexpected credit card debits are permitted.
 
 ## 6. Support & Operational Entity
-- **Operating Entity**: Astrapix LLC
+- **Global Operating Entity**: Astrapix LLC (USA)
+- **Technical & Operational Infrastructure**: Beijing Xiaoyouxia Tourism Consulting Co., Ltd. (北京小游侠旅游咨询有限公司, USCC: 91110112MAE2XB9870, Beijing, China — same legal representative)
 - **Support Contact**: support@apivel.com
 - **Terms & Policies**: https://apivel.com/terms, https://apivel.com/privacy, https://apivel.com/refund

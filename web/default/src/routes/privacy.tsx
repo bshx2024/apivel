@@ -37,7 +37,7 @@ function PrivacyPolicyPage() {
             <section className='space-y-2.5'>
               <h2 className='text-lg font-bold text-foreground'>1. Introduction & Operating Entity</h2>
               <p>
-                Astrapix LLC (operating "APIVEL", "we", "us", or "our") respects your privacy and is dedicated to safeguarding your personal data. This Privacy Policy informs you of our practices regarding the collection, processing, transmission, storage, and disclosure of data when you access our API gateway services, developer dashboard, client libraries, documentation, and official website (collectively, the "Service").
+                Astrapix LLC (operating "APIVEL" globally, "we", "us", or "our"), together with its commonly owned technical &amp; operational infrastructure affiliate Beijing Xiaoyouxia Tourism Consulting Co., Ltd. (China), respects your privacy and is dedicated to safeguarding your personal data. This Privacy Policy informs you of our practices regarding the collection, processing, transmission, storage, and disclosure of data when you access our API gateway services, developer dashboard, client libraries, documentation, and official website (collectively, the "Service").
               </p>
               <p>
                 By accessing or using the Service, you acknowledge that you have read and understood the practices described in this Privacy Policy and our <Link to='/terms' className='text-blue-500 hover:underline'>Terms of Service</Link>.
@@ -172,7 +172,7 @@ function PrivacyPolicyPage() {
             <section className='space-y-2.5'>
               <h2 className='text-lg font-bold text-foreground'>14. Contact & Data Protection Inquiries</h2>
               <p>
-                The Service is operated by <strong>Astrapix LLC</strong> (Registered Address: 30 N Gould St, Ste R, Sheridan, WY 82801, US).
+                The Service is operated globally by <strong>Astrapix LLC</strong> (Registered Address: 30 N Gould St, Ste R, Sheridan, WY 82801, US), with technical &amp; operational infrastructure provided by <strong>Beijing Xiaoyouxia Tourism Consulting Co., Ltd.</strong> (北京小游侠旅游咨询有限公司, USCC: 91110112MAE2XB9870, Registered Address: Room 4-632, Building 14, Liu Lao Gong Zhuang, Liyuan Town, Tongzhou District, Beijing, China), both under the same legal representative (Peng Hua).
                 <br />
                 For any privacy questions, Data Processing Agreement (DPA) requests, or data subject access requests, please contact our compliance team at <a href='mailto:support@apivel.com' className='text-blue-500 hover:underline'>support@apivel.com</a>.
               </p>

@@ -95,7 +95,9 @@ function RefundPolicyPage() {
                 <br />
                 <strong>Email:</strong> <a href='mailto:support@apivel.com' className='text-blue-500 hover:underline'>support@apivel.com</a>
                 <br />
-                <strong>Operator:</strong> Astrapix LLC (30 N Gould St, Ste R, Sheridan, WY 82801, US)
+                <strong>Global Operator:</strong> Astrapix LLC (30 N Gould St, Ste R, Sheridan, WY 82801, US)
+                <br />
+                <strong>Technical &amp; Operational Infrastructure:</strong> Beijing Xiaoyouxia Tourism Consulting Co., Ltd. (北京小游侠旅游咨询有限公司, USCC: 91110112MAE2XB9870, Beijing, China — same legal representative)
                 <br />
                 <strong>Subject Line:</strong> Refund Request - [Your Developer Account Email]
                 <br />
