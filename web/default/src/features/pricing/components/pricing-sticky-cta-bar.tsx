@@ -32,7 +32,7 @@ export function PricingStickyCtaBar({
   useEffect(() => {
     setMounted(true)
     const handleScroll = () => {
-      if (window.scrollY > 300 && !dismissed) {
+      if (!dismissed && (auth?.user || window.scrollY > 300)) {
         setVisible(true)
       } else {
         setVisible(false)

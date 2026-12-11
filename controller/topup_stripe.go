@@ -421,6 +421,9 @@ func genStripeLink(referenceId string, userId int, customerId string, email stri
 		Mode:                     stripe.String(string(stripe.CheckoutSessionModePayment)),
 		AllowPromotionCodes:      stripe.Bool(setting.StripePromotionCodesEnabled),
 		BillingAddressCollection: stripe.String(string(stripe.CheckoutSessionBillingAddressCollectionRequired)),
+		ConsentCollection: &stripe.CheckoutSessionConsentCollectionParams{
+			TermsOfService: stripe.String(string(stripe.CheckoutSessionConsentCollectionTermsOfServiceRequired)),
+		},
 		PaymentMethodOptions: &stripe.CheckoutSessionPaymentMethodOptionsParams{
 			Card: &stripe.CheckoutSessionPaymentMethodOptionsCardParams{
 				RequestThreeDSecure: stripe.String(string(stripe.CheckoutSessionPaymentMethodOptionsCardRequestThreeDSecureAny)),

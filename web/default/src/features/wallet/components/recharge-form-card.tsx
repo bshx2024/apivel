@@ -256,6 +256,7 @@ export function RechargeFormCard({
   const user = useAuthStore((state) => state.auth.user)
   const isNewUserWithFreeQuota = (user?.request_count ?? 0) === 0 && (user?.quota ?? 0) > 0
   const [localAmount, setLocalAmount] = useState(topupAmount.toString())
+  const [agreedToTerms, setAgreedToTerms] = useState(false)
 
   const activeMethodType = useMemo(() => {
     return (
@@ -673,6 +674,45 @@ export function RechargeFormCard({
                   </span>
                 </div>
 
+                <label
+                  className={cn(
+                    'flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-xs cursor-pointer select-none transition-colors',
+                    agreedToTerms
+                      ? 'border-emerald-500/40 bg-emerald-500/5 text-foreground'
+                      : 'border-amber-500/40 bg-amber-500/5 text-muted-foreground'
+                  )}
+                >
+                  <input
+                    type='checkbox'
+                    checked={agreedToTerms}
+                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                    className='mt-0.5 h-4 w-4 rounded border-border accent-primary cursor-pointer shrink-0'
+                  />
+                  <span className='leading-relaxed'>
+                    {t('I have read and agree to the')}{' '}
+                    <a
+                      href='/terms'
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      onClick={(e) => e.stopPropagation()}
+                      className='text-primary underline underline-offset-2 hover:opacity-80'
+                    >
+                      {t('Terms of Service')}
+                    </a>{' '}
+                    {t('and')}{' '}
+                    <a
+                      href='/privacy-policy'
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      onClick={(e) => e.stopPropagation()}
+                      className='text-primary underline underline-offset-2 hover:opacity-80'
+                    >
+                      {t('Privacy Policy')}
+                    </a>
+                    .
+                  </span>
+                </label>
+
                 {hasStandardPaymentMethods ? (
                   (() => {
                     const allMethods = topupInfo?.pay_methods || []
@@ -714,12 +754,16 @@ export function RechargeFormCard({
                         <div
                           key={method.type}
                           onClick={() => {
+                            if (!agreedToTerms) {
+                              return
+                            }
                             if (!disabled && !paymentLoading && !calculating && !processing) {
                               onPaymentMethodSelect(method)
                             }
                           }}
                           className={cn(
-                            'group relative flex flex-col justify-between rounded-xl border text-left transition-all duration-200 cursor-pointer select-none',
+                            'group relative flex flex-col justify-between rounded-xl border text-left transition-all duration-200 select-none',
+                            agreedToTerms ? 'cursor-pointer' : 'cursor-not-allowed opacity-60',
                             isFeatured ? 'p-4 sm:p-5 rounded-2xl w-full' : 'p-3.5 sm:p-4',
                             cardTheme,
                             disabled && 'opacity-50 cursor-not-allowed grayscale'
